@@ -1,0 +1,57 @@
+src/
+├── components/
+│   ├── ExportButton.jsx
+│   ├── PayBillModal.jsx
+│   ├── BuyProductForm.jsx
+│   ├── ClientFormModal.jsx
+│   ├── Barcode.jsx
+│   ├── ImageUploader.jsx
+│   ├── ProductFormModal.jsx
+│   ├── AppLayout.jsx
+│   ├── CategoryFormModal.jsx
+│   ├── ChangePasswordModal.jsx
+│   ├── ConfirmDialog.jsx
+│   ├── CreateRoleModal.jsx
+│   ├── CreateUserModal.jsx
+│   ├── EditUserRoleModal.jsx
+│   ├── FiltersBar.jsx
+│   ├── Modal.jsx
+│   ├── RequireAuth.jsx
+│   ├── RequirePage.jsx
+│   ├── RoleMatrix.jsx
+│   ├── Sidebar.jsx
+│   └── Topbar.jsx
+├── contexts/
+├── firebase/config.js
+├── hooks/
+│   ├── useAlerts.js               ✨ NEW
+│   ├── useCaisse.js               (updated — enabled param)
+│   ├── useCaisseTransactions.js
+│   ├── useReports.js              (updated — enabled param)
+│   ├── useBills.js                (updated — enabled param)
+│   ├── useDepenses.js             (updated — enabled param)
+│   ├── useClients.js              (updated — enabled param)
+│   ├── useProducts.js             (updated — enabled param)
+│   ├── useCategories.js
+│   ├── useCollection.js           (updated — enabled param)
+│   ├── useOnlineStatus.js
+│   └── usePermission.js
+├── locales/                       (+ dashboard.* + alertes.* complete)
+├── pages/
+│   ├── Dashboard.jsx              ✨ NEW
+│   ├── Alertes.jsx                ✨ NEW
+│   ├── Caisse.jsx
+│   ├── Reports.jsx
+│   ├── Depenses.jsx
+│   ├── Buy.jsx
+│   ├── Clients.jsx
+│   ├── Login.jsx
+│   ├── POS.jsx
+│   ├── Settings.jsx
+│   ├── Storage.jsx
+│   └── Users.jsx
+├── utils/                         (unchanged from Step 12)
+├── App.jsx                        (updated — /dashboard, /alertes wired)
+├── i18n.js
+├── index.css                      (+ dashboard + alertes styles)
+└── main.jsx

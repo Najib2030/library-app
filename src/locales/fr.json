@@ -1,0 +1,627 @@
+{
+  "common": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "confirm": "Confirmer",
+    "yes": "Oui",
+    "no": "Non",
+    "search": "Rechercher",
+    "from": "Du",
+    "to": "Au",
+    "export": "Exporter",
+    "all": "Tous",
+    "actions": "Actions",
+    "language": "Langue",
+    "arabic": "Arabe",
+    "french": "Français",
+    "back": "Retour",
+    "appName": "Gestion de bibliothèque",
+    "offline": "Hors ligne",
+    "menu": "Menu",
+    "noData": "Aucune donnée",
+    "required": "Ce champ est obligatoire",
+    "dismiss": "Fermer",
+    "comingLater": "Cette page sera créée dans une étape ultérieure."
+  },
+  "sidebar": {
+    "dashboard": "Tableau de bord",
+    "users": "Utilisateurs",
+    "storage": "Stockage",
+    "clients": "Clients",
+    "buy": "Achat",
+    "pos": "Point de vente",
+    "reports": "Rapports",
+    "depenses": "Dépenses",
+    "alertes": "Alertes",
+    "caisse": "Caisse",
+    "settings": "Paramètres"
+  },
+  "login": {
+    "title": "Connexion",
+    "username": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "error": {
+      "invalid": "Nom d'utilisateur ou mot de passe incorrect",
+      "required": "Ce champ est obligatoire"
+    }
+  },
+  "dashboard": {
+    "title": "Tableau de bord",
+    "welcome": "Bienvenue, {{name}}",
+    "cards": {
+      "products": "Produits",
+      "clients": "Clients",
+      "alerts": "Alertes actives",
+      "caisse": "Solde de la caisse"
+    },
+    "sections": {
+      "recentReports": "Rapports clients récents",
+      "recentBills": "Factures récentes",
+      "recentDepenses": "Dépenses récentes"
+    },
+    "empty": "Aucun élément pour le moment",
+    "viewAll": "Voir tout",
+    "billLabel": "Facture n° {{seq}}",
+    "restLabel": "Reste : {{amount}}"
+  },
+  "users": {
+    "title": "Utilisateurs et rôles",
+    "createRole": "Créer un rôle",
+    "createUser": "Créer un utilisateur",
+    "roleName": "Nom du rôle",
+    "pages": "Pages",
+    "fields": "Champs",
+    "mainAdmin": "Administrateur principal",
+    "sellerRole": "Vendeur",
+    "password": "Mot de passe",
+    "editRole": "Modifier le rôle",
+    "deleteUserTitle": "Supprimer l'utilisateur",
+    "deleteUserWarning": "Le document utilisateur dans Firestore sera supprimé. Le compte Firebase Authentication ne sera PAS supprimé — vous devez le retirer manuellement de la Console. Continuer ?",
+    "actionsLabel": "Actions de la page",
+    "fieldsLabel": "Champs facultatifs",
+    "roleCreated": "Rôle créé avec succès",
+    "userCreated": "Utilisateur créé avec succès",
+    "userUpdated": "Utilisateur mis à jour",
+    "userDeleted": "Utilisateur supprimé",
+    "actions": {
+      "read": "Lecture",
+      "create": "Création",
+      "edit": "Modification",
+      "delete": "Suppression"
+    },
+    "fieldActions": {
+      "view": "Voir",
+      "create": "Créer",
+      "edit": "Modifier"
+    },
+    "fieldNames": {
+      "prixAchat": "Prix d'achat",
+      "ice": "ICE",
+      "createClient": "Créer des clients depuis POS"
+    },
+    "columns": {
+      "username": "Nom d'utilisateur",
+      "role": "Rôle",
+      "createdAt": "Date de création"
+    },
+    "modal": {
+      "createRoleTitle": "Créer un nouveau rôle",
+      "createUserTitle": "Créer un nouvel utilisateur",
+      "editUserRoleTitle": "Modifier le rôle de l'utilisateur"
+    },
+    "placeholder": {
+      "roleName": "ex : Caissier",
+      "username": "ex : ahmed"
+    },
+    "errors": {
+      "required": "Veuillez remplir tous les champs obligatoires",
+      "weakPassword": "Le mot de passe doit contenir au moins 6 caractères",
+      "usernameTaken": "Nom d'utilisateur déjà pris",
+      "invalidUsername": "Nom d'utilisateur invalide (sans espaces ni @)",
+      "generic": "Une erreur est survenue. Réessayez",
+      "authCreatedNoDoc": "Le compte Firebase a été créé mais le profil n'a pas pu être enregistré. Réessayez."
+    }
+  },
+  "storage": {
+    "title": "Stockage",
+    "addProduct": "Ajouter un produit",
+    "empty": "Aucun produit pour le moment",
+    "addTitle": "Ajouter un nouveau produit",
+    "editTitle": "Modifier le produit",
+    "deleteTitle": "Supprimer le produit",
+    "created": "Produit créé avec succès",
+    "updated": "Produit mis à jour",
+    "deleted": "Produit supprimé",
+    "deleteWarning": "« {{name}} » sera définitivement supprimé. Continuer ?",
+    "columns": {
+      "seq": "#",
+      "image": "Image",
+      "code": "Code",
+      "name": "Nom",
+      "categorie": "Catégorie",
+      "prixAchat": "Prix d'achat",
+      "prixVente": "Prix de vente",
+      "quantite": "Quantité",
+      "quantiteAlerte": "Seuil d'alerte"
+    },
+    "fields": {
+      "code": "Code",
+      "name": "Nom du produit",
+      "prixAchat": "Prix d'achat",
+      "prixVente": "Prix de vente",
+      "quantite": "Quantité",
+      "quantiteAlerte": "Quantité d'alerte",
+      "categorie": "Catégorie",
+      "other": "Autre",
+      "image": "Image",
+      "barcode": "Code-barres",
+      "selectCategory": "Choisir une catégorie",
+      "newCategoryName": "Nom de la nouvelle catégorie",
+      "newCategoryPlaceholder": "ex : Bijoux"
+    },
+    "filters": {
+      "search": "Rechercher par code ou nom",
+      "categorie": "Catégorie",
+      "minQty": "Quantité min",
+      "maxQty": "Quantité max",
+      "belowAlertOnly": "Sous le seuil seulement",
+      "dateFrom": "Ajouté du",
+      "dateTo": "Ajouté au"
+    },
+    "errors": {
+      "required": "Veuillez remplir les champs obligatoires",
+      "duplicateCode": "Ce code est déjà utilisé",
+      "invalidNumber": "Veuillez saisir un nombre valide",
+      "newCategoryRequired": "Veuillez saisir le nom de la nouvelle catégorie",
+      "generic": "Une erreur est survenue. Réessayez"
+    },
+    "image": {
+      "choose": "Choisir une image",
+      "remove": "Retirer l'image",
+      "errors": {
+        "notImage": "Le fichier sélectionné n'est pas une image",
+        "tooLarge": "Image trop volumineuse (5 Mo maximum)",
+        "uploadFailed": "Échec de l'upload. Réessayez"
+      }
+    }
+  },
+  "clients": {
+    "title": "Clients",
+    "addClient": "Ajouter un client",
+    "empty": "Aucun client pour le moment",
+    "addTitle": "Ajouter un nouveau client",
+    "editTitle": "Modifier le client",
+    "deleteTitle": "Supprimer le client",
+    "deleteWarning": "Le client « {{name}} » sera définitivement supprimé. Continuer ?",
+    "hasBuyed": "A acheté (payé)",
+    "buy": "Achat",
+    "created": "Client créé avec succès",
+    "updated": "Client mis à jour",
+    "deleted": "Client supprimé",
+    "columns": {
+      "name": "Nom",
+      "phone": "Téléphone",
+      "ice": "ICE",
+      "address": "Adresse",
+      "jeLuiDois": "Je lui dois",
+      "ilMeDois": "Il me doit"
+    },
+    "fields": {
+      "name": "Nom",
+      "phone": "Téléphone",
+      "ice": "ICE",
+      "address": "Adresse",
+      "jeLuiDois": "Je lui dois",
+      "ilMeDois": "Il me doit",
+      "debtType": "Type de dette",
+      "noDebt": "Aucune dette",
+      "amount": "Montant (DH)"
+    },
+    "filters": {
+      "search": "Rechercher par nom ou téléphone",
+      "debtType": "Type de dette",
+      "owesMe": "Il me doit",
+      "iOwe": "Je lui dois",
+      "noDebt": "Aucune dette",
+      "minAmount": "Montant min",
+      "maxAmount": "Montant max"
+    },
+    "settle": {
+      "hasBuyedSuccess": "Paiement reçu et ajouté à la caisse",
+      "buySuccess": "Paiement effectué, déduit de la caisse et enregistré en dépense",
+      "hasBuyedMessage": "La dette de « {{name}} » ({{amount}}) sera réinitialisée et ajoutée à la caisse. Continuer ?",
+      "buyMessage": "La dette de « {{name}} » ({{amount}}) sera réinitialisée, déduite de la caisse et enregistrée comme dépense. Continuer ?"
+    },
+    "errors": {
+      "required": "Veuillez remplir les champs obligatoires",
+      "invalidAmount": "Veuillez saisir un montant valide",
+      "debtChanged": "La dette a été mise à jour par un autre utilisateur. Actualisez et réessayez",
+      "generic": "Une erreur est survenue. Réessayez"
+    }
+  },
+  "buy": {
+    "title": "Achat",
+    "addToBill": "Ajouter à la facture",
+    "saveChanges": "Enregistrer les modifications",
+    "validateBill": "Valider la facture",
+    "amountPaid": "Montant payé",
+    "rest": "Reste",
+    "tax": "Taxe",
+    "productFormTitle": "Produit à acheter",
+    "editing": "En cours d'édition",
+    "billListTitle": "Facture en cours",
+    "billEmpty": "Aucun produit ajouté pour le moment",
+    "itemsCount": "{{count}} produit(s)",
+    "totalBeforeTax": "Total HT",
+    "totalAfterTax": "Total TTC",
+    "scanned": "Scanné : {{name}}",
+    "fields": {
+      "scan": "Scanner le code-barres",
+      "scanHint": "Scannez le code ou tapez-le puis Entrée",
+      "product": "Produit",
+      "other": "Nouveau produit (Autre…)",
+      "code": "Code",
+      "name": "Nom",
+      "prixAchat": "Prix d'achat",
+      "prixVente": "Prix de vente",
+      "quantite": "Quantité",
+      "quantiteAlerte": "Seuil d'alerte",
+      "categorie": "Catégorie",
+      "otherCategory": "Nouvelle catégorie (Autre…)",
+      "image": "Image",
+      "tax": "Taxe %"
+    },
+    "placeholders": {
+      "product": "Choisir un produit",
+      "category": "Choisir une catégorie",
+      "newCategory": "Nom de la nouvelle catégorie",
+      "scan": "Scannez le code-barres ici"
+    },
+    "columns": {
+      "code": "Code",
+      "name": "Nom",
+      "prixAchat": "Prix d'achat",
+      "quantite": "Quantité",
+      "tax": "Taxe",
+      "amount": "Montant",
+      "amountAfterTax": "Après taxe"
+    },
+    "confirm": {
+      "title": "Valider la facture",
+      "message": "La facture sera enregistrée et les quantités ajoutées au stock. Continuer ?"
+    },
+    "success": "Facture validée avec succès",
+    "errors": {
+      "required": "Veuillez remplir les champs obligatoires",
+      "selectProduct": "Veuillez choisir un produit",
+      "invalidNumber": "Veuillez saisir un nombre valide",
+      "invalidQuantity": "La quantité doit être supérieure à zéro",
+      "paidRequired": "Veuillez saisir le montant payé",
+      "paidTooHigh": "Le montant payé ne peut pas dépasser le total",
+      "emptyBill": "Ajoutez au moins un produit avant de valider",
+      "noMatchingProduct": "Aucun produit trouvé avec ce code",
+      "productMissing": "Un produit de la facture n'existe plus",
+      "generic": "Une erreur est survenue. Réessayez"
+    }
+  },
+  "pos": {
+    "title": "Point de vente",
+    "back": "Retour",
+    "client": {
+      "label": "Client",
+      "none": "Aucun client",
+      "select": "Choisir un client",
+      "newClient": "Nouveau client",
+      "search": "Rechercher un client",
+      "balance": "Solde",
+      "clear": "Retirer le client"
+    },
+    "search": {
+      "placeholder": "Rechercher par nom ou code…",
+      "noResults": "Aucun produit trouvé"
+    },
+    "view": {
+      "grid": "Photos",
+      "list": "Tableau"
+    },
+    "categories": {
+      "all": "Tout"
+    },
+    "cart": {
+      "title": "Panier",
+      "empty": "Panier vide",
+      "emptyHint": "Scannez ou touchez un produit pour l'ajouter",
+      "articleOne": "{{count}} article",
+      "articleMany": "{{count}} articles",
+      "total": "TOTAL",
+      "clear": "Vider le panier",
+      "confirm": "Confirmer la vente",
+      "clearConfirm": "Voulez-vous vider le panier ?"
+    },
+    "line": {
+      "remove": "Retirer",
+      "stock": "Stock : {{qty}}",
+      "outOfStock": "Rupture"
+    },
+    "numpad": {
+      "quantity": "Quantité",
+      "amountPaid": "Montant payé",
+      "max": "Max : {{max}}",
+      "cancel": "Annuler",
+      "validate": "Valider"
+    },
+    "confirm": {
+      "title": "Confirmer la vente",
+      "clientLabel": "Client",
+      "articles": "Articles",
+      "amountPaidLabel": "Montant payé",
+      "restLabel": "Reste",
+      "restWarning": "Le reste sera ajouté à la dette du client",
+      "noClientWithRest": "Un client est requis pour enregistrer un solde restant",
+      "cancel": "Annuler",
+      "confirmButton": "Confirmer la vente",
+      "confirmAndPrint": "Confirmer et imprimer"
+    },
+    "success": {
+      "message": "Vente enregistrée — n° {{seq}}"
+    },
+    "errors": {
+      "generic": "Une erreur est survenue. Réessayez",
+      "emptyCart": "Panier vide",
+      "amountExceedsTotal": "Le montant payé ne peut pas dépasser le total",
+      "clientRequired": "Un client est requis pour enregistrer un solde restant",
+      "productMissing": "Un des produits n'existe plus",
+      "clientMissing": "Le client sélectionné n'existe plus",
+      "productNotFound": "Aucun produit trouvé avec ce code",
+      "lowStock": "Stock insuffisant — la quantité peut devenir négative"
+    },
+    "receipt": {
+      "number": "Reçu n°",
+      "date": "Date",
+      "client": "Client",
+      "walkIn": "Passager",
+      "qty": "Qté",
+      "item": "Article",
+      "price": "Prix",
+      "total": "TOTAL",
+      "paid": "Payé",
+      "rest": "Reste",
+      "thanks": "Merci de votre visite"
+    }
+  },
+  "caisse": {
+    "title": "Caisse",
+    "balance": "Solde actuel",
+    "initial": "Solde initial",
+    "todayDelta": "Mouvement du jour",
+    "type": {
+      "in": "Entrée",
+      "out": "Sortie"
+    },
+    "reasons": {
+      "clientHasBuyed": "Paiement de {{clientName}}",
+      "clientBuy": "Paiement à {{clientName}}",
+      "bill": "Facture d'achat n° {{billSeq}}",
+      "billPayment": "Paiement facture n° {{billSeq}}",
+      "posSale": "Vente POS n° {{seq}}"
+    },
+    "columns": {
+      "date": "Date",
+      "type": "Type",
+      "amount": "Montant",
+      "reason": "Motif",
+      "source": "Source",
+      "balanceAfter": "Solde après"
+    },
+    "filters": {
+      "type": "Type",
+      "source": "Source",
+      "minAmount": "Montant min",
+      "maxAmount": "Montant max"
+    }
+  },
+  "reports": {
+    "title": "Rapports",
+    "tabs": {
+      "clients": "Rapports clients",
+      "bills": "Rapports factures",
+      "pos": "Ventes POS"
+    },
+    "summary": {
+      "totalIn": "Total entrées",
+      "totalOut": "Total sorties",
+      "totalRest": "Reste total"
+    },
+    "clientColumns": {
+      "date": "Date",
+      "clientName": "Client",
+      "action": "Action",
+      "amount": "Montant"
+    },
+    "clientActions": {
+      "client_has_buyed": "Paiement d'un client",
+      "client_buy": "Paiement à un client"
+    },
+    "billColumns": {
+      "seq": "N°",
+      "date": "Date",
+      "totalBeforeTax": "Total HT",
+      "totalAfterTax": "Total TTC",
+      "amountPaid": "Payé",
+      "rest": "Reste"
+    },
+    "filters": {
+      "type": "Type",
+      "hasRest": "Avec reste uniquement"
+    },
+    "pay": {
+      "button": "Payer",
+      "title": "Payer la facture n° {{seq}}",
+      "amountLabel": "Montant (DH)",
+      "restLabel": "Reste actuel",
+      "success": "Paiement enregistré",
+      "errors": {
+        "required": "Veuillez saisir un montant",
+        "invalid": "Veuillez saisir un montant supérieur à zéro",
+        "exceedsRest": "Le montant ne peut pas dépasser le reste",
+        "billGone": "La facture n'existe plus",
+        "generic": "Une erreur est survenue. Réessayez"
+      }
+    },
+    "posTab": {
+      "totalSales": "Total des ventes",
+      "totalCashIn": "Encaissé",
+      "totalRest": "Reste en attente",
+      "walkIn": "Passager",
+      "viewButton": "Voir",
+      "reprint": "Réimprimer",
+      "viewModalTitle": "Détails de la vente #{{seq}}",
+      "columns": {
+        "seq": "N°",
+        "date": "Date",
+        "client": "Client",
+        "items": "Articles",
+        "total": "Total",
+        "paid": "Payé",
+        "rest": "Reste"
+      },
+      "filters": {
+        "search": "Rechercher par client ou n°",
+        "hasRest": "Avec reste uniquement"
+      }
+    }
+  },
+  "depenses": {
+    "title": "Dépenses",
+    "total": "Total des dépenses",
+    "source": {
+      "clientBuy": "Achat client",
+      "bill": "Facture d'achat",
+      "billPayment": "Paiement de facture",
+      "client_has_buyed": "Paiement d'un client",
+      "client_buy": "Paiement à un client",
+      "bill_payment": "Paiement de facture",
+      "pos_sale": "Vente POS"
+    },
+    "reasons": {
+      "clientBuy": "Paiement au client {{clientName}}",
+      "bill": "Facture d'achat n° {{billSeq}}",
+      "billPayment": "Paiement facture n° {{billSeq}}"
+    },
+    "columns": {
+      "date": "Date",
+      "reason": "Motif",
+      "amount": "Montant",
+      "source": "Source"
+    },
+    "filters": {
+      "search": "Rechercher dans le motif",
+      "source": "Source",
+      "minAmount": "Montant min",
+      "maxAmount": "Montant max"
+    }
+  },
+  "alertes": {
+    "title": "Alertes",
+    "subtitle": "Produits ayant atteint leur seuil d'alerte ou moins",
+    "empty": "Aucune alerte. Tous les produits sont en stock suffisant.",
+    "summary": {
+      "total": "Total alertes",
+      "below": "Sous le seuil",
+      "at": "Au seuil"
+    },
+    "columns": {
+      "image": "Image",
+      "code": "Code",
+      "name": "Nom",
+      "category": "Catégorie",
+      "quantite": "Quantité",
+      "quantiteAlerte": "Seuil d'alerte",
+      "deficit": "Manque",
+      "severity": "Statut"
+    },
+    "filters": {
+      "search": "Rechercher par nom ou code",
+      "severity": "Statut",
+      "below": "Sous le seuil seulement",
+      "atThreshold": "Au seuil seulement"
+    },
+    "severity": {
+      "below": "Sous le seuil",
+      "at": "Au seuil"
+    }
+  },
+  "settings": {
+    "title": "Paramètres",
+    "userInfo": "Informations utilisateur",
+    "changePassword": "Changer le mot de passe",
+    "password": {
+      "label": "Mot de passe",
+      "title": "Changer le mot de passe",
+      "current": "Mot de passe actuel",
+      "new": "Nouveau mot de passe",
+      "confirm": "Confirmer le mot de passe",
+      "success": "Mot de passe modifié avec succès",
+      "errors": {
+        "required": "Veuillez remplir tous les champs",
+        "weak": "Le mot de passe doit contenir au moins 6 caractères",
+        "mismatch": "Les mots de passe ne correspondent pas",
+        "same": "Le nouveau mot de passe doit être différent",
+        "wrongCurrent": "Mot de passe actuel incorrect",
+        "tooMany": "Trop de tentatives. Réessayez plus tard",
+        "requiresRecent": "Veuillez vous reconnecter et réessayer",
+        "generic": "Une erreur est survenue. Réessayez"
+      }
+    },
+    "categories": {
+      "title": "Gestion des catégories",
+      "add": "Ajouter une catégorie",
+      "name": "Nom de la catégorie",
+      "namePlaceholder": "ex : Livres",
+      "addTitle": "Ajouter une nouvelle catégorie",
+      "renameTitle": "Modifier la catégorie",
+      "empty": "Aucune catégorie pour le moment",
+      "deleteTitle": "Supprimer la catégorie",
+      "created": "Catégorie ajoutée",
+      "updated": "Catégorie mise à jour",
+      "deleted": "Catégorie supprimée",
+      "deleteWarning": "La catégorie « {{name}} » sera supprimée. Les produits liés pourraient se retrouver sans catégorie. Continuer ?",
+      "errors": {
+        "duplicate": "Cette catégorie existe déjà",
+        "generic": "Une erreur est survenue. Réessayez"
+      }
+    },
+    "caisse": {
+      "title": "Paramètres de la caisse",
+      "help": "Solde initial de la caisse. Utilisé lors de la première initialisation.",
+      "initialLabel": "Solde initial (DH)",
+      "saved": "Enregistré",
+      "errors": {
+        "invalid": "Veuillez saisir un nombre valide supérieur ou égal à zéro",
+        "generic": "Une erreur est survenue. Réessayez"
+      }
+    }
+  },
+  "auth": {
+    "noRole": "Votre compte n'a pas de rôle. Contactez un administrateur.",
+    "noAccess": "Vous n'avez accès à aucune page. Contactez un administrateur.",
+    "noProfile": "Aucun profil trouvé pour votre compte. Contactez un administrateur.",
+    "logout": "Se déconnecter"
+  },
+  "step2": {
+    "title": "Test i18n",
+    "instructions": "Changez la langue pour voir la traduction s'appliquer immédiatement.",
+    "sampleSentence": "Ceci est un texte de test pour i18n.",
+    "moneySample": "Exemples de formatage monétaire",
+    "sidebarSample": "Exemples de traduction de la barre latérale"
+  },
+  "pwa": {
+    "installTitle": "Installer l'application",
+    "installSubtitle": "Ajoutez l'application à votre écran d'accueil pour un accès rapide",
+    "install": "Installer",
+    "dismiss": "Fermer"
+  }
+}

@@ -1,0 +1,627 @@
+{
+  "common": {
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "confirm": "تأكيد",
+    "yes": "نعم",
+    "no": "لا",
+    "search": "بحث",
+    "from": "من",
+    "to": "إلى",
+    "export": "تصدير",
+    "all": "الكل",
+    "actions": "الإجراءات",
+    "language": "اللغة",
+    "arabic": "العربية",
+    "french": "الفرنسية",
+    "back": "رجوع",
+    "appName": "إدارة المكتبة",
+    "offline": "غير متصل",
+    "menu": "القائمة",
+    "noData": "لا توجد بيانات",
+    "required": "هذا الحقل مطلوب",
+    "dismiss": "إغلاق",
+    "comingLater": "سيتم إنشاء هذه الصفحة في خطوة لاحقة."
+  },
+  "sidebar": {
+    "dashboard": "لوحة القيادة",
+    "users": "المستخدمون",
+    "storage": "المخزن",
+    "clients": "العملاء",
+    "buy": "الشراء",
+    "pos": "نقطة البيع",
+    "reports": "التقارير",
+    "depenses": "المصروفات",
+    "alertes": "التنبيهات",
+    "caisse": "الصندوق",
+    "settings": "الإعدادات"
+  },
+  "login": {
+    "title": "تسجيل الدخول",
+    "username": "اسم المستخدم",
+    "password": "كلمة المرور",
+    "submit": "دخول",
+    "error": {
+      "invalid": "اسم المستخدم أو كلمة المرور غير صحيحة",
+      "required": "هذا الحقل مطلوب"
+    }
+  },
+  "dashboard": {
+    "title": "لوحة القيادة",
+    "welcome": "مرحباً، {{name}}",
+    "cards": {
+      "products": "المنتجات",
+      "clients": "العملاء",
+      "alerts": "التنبيهات النشطة",
+      "caisse": "رصيد الصندوق"
+    },
+    "sections": {
+      "recentReports": "أحدث تقارير العملاء",
+      "recentBills": "أحدث الفواتير",
+      "recentDepenses": "أحدث المصروفات"
+    },
+    "empty": "لا توجد عناصر بعد",
+    "viewAll": "عرض الكل",
+    "billLabel": "فاتورة #{{seq}}",
+    "restLabel": "باقي: {{amount}}"
+  },
+  "storage": {
+    "title": "المخزن",
+    "addProduct": "إضافة منتج",
+    "empty": "لا توجد منتجات بعد",
+    "addTitle": "إضافة منتج جديد",
+    "editTitle": "تعديل المنتج",
+    "deleteTitle": "حذف المنتج",
+    "created": "تم إنشاء المنتج بنجاح",
+    "updated": "تم تحديث المنتج بنجاح",
+    "deleted": "تم حذف المنتج",
+    "deleteWarning": "سيتم حذف \"{{name}}\" نهائياً. هل تريد المتابعة؟",
+    "columns": {
+      "seq": "#",
+      "image": "الصورة",
+      "code": "الرمز",
+      "name": "الاسم",
+      "categorie": "الفئة",
+      "prixAchat": "سعر الشراء",
+      "prixVente": "سعر البيع",
+      "quantite": "الكمية",
+      "quantiteAlerte": "حد التنبيه"
+    },
+    "fields": {
+      "code": "الرمز",
+      "name": "اسم المنتج",
+      "prixAchat": "سعر الشراء",
+      "prixVente": "سعر البيع",
+      "quantite": "الكمية",
+      "quantiteAlerte": "كمية التنبيه",
+      "categorie": "الفئة",
+      "other": "أخرى",
+      "image": "الصورة",
+      "barcode": "الباركود",
+      "selectCategory": "اختر فئة",
+      "newCategoryName": "اسم الفئة الجديدة",
+      "newCategoryPlaceholder": "مثال: مجوهرات"
+    },
+    "filters": {
+      "search": "بحث بالرمز أو الاسم",
+      "categorie": "الفئة",
+      "minQty": "الكمية من",
+      "maxQty": "الكمية إلى",
+      "belowAlertOnly": "تحت حد التنبيه فقط",
+      "dateFrom": "أضيف من",
+      "dateTo": "أضيف إلى"
+    },
+    "errors": {
+      "required": "يرجى تعبئة الحقول المطلوبة",
+      "duplicateCode": "الرمز مستخدم بالفعل",
+      "invalidNumber": "يجب إدخال رقم صحيح",
+      "newCategoryRequired": "يرجى كتابة اسم الفئة الجديدة",
+      "generic": "حدث خطأ. يرجى المحاولة مرة أخرى"
+    },
+    "image": {
+      "choose": "اختر صورة",
+      "remove": "إزالة الصورة",
+      "errors": {
+        "notImage": "الملف المختار ليس صورة",
+        "tooLarge": "حجم الصورة كبير جداً (الحد الأقصى 5 ميغابايت)",
+        "uploadFailed": "فشل رفع الصورة. حاول مرة أخرى"
+      }
+    }
+  },
+  "clients": {
+    "title": "العملاء",
+    "addClient": "إضافة عميل",
+    "empty": "لا يوجد عملاء بعد",
+    "addTitle": "إضافة عميل جديد",
+    "editTitle": "تعديل بيانات العميل",
+    "deleteTitle": "حذف العميل",
+    "deleteWarning": "سيتم حذف العميل \"{{name}}\" نهائياً. هل تريد المتابعة؟",
+    "hasBuyed": "اشترى (مدفوع)",
+    "buy": "شراء",
+    "created": "تم إنشاء العميل بنجاح",
+    "updated": "تم تحديث بيانات العميل بنجاح",
+    "deleted": "تم حذف العميل",
+    "columns": {
+      "name": "الاسم",
+      "phone": "الهاتف",
+      "ice": "ICE",
+      "address": "العنوان",
+      "jeLuiDois": "له عندي",
+      "ilMeDois": "لي عنده"
+    },
+    "fields": {
+      "name": "الاسم",
+      "phone": "رقم الهاتف",
+      "ice": "ICE",
+      "address": "العنوان",
+      "jeLuiDois": "له عندي",
+      "ilMeDois": "لي عنده",
+      "debtType": "نوع الدين",
+      "noDebt": "لا يوجد دين",
+      "amount": "المبلغ (DH)"
+    },
+    "filters": {
+      "search": "بحث بالاسم أو الهاتف",
+      "debtType": "نوع الدين",
+      "owesMe": "لي عنده",
+      "iOwe": "له عندي",
+      "noDebt": "لا يوجد دين",
+      "minAmount": "المبلغ من",
+      "maxAmount": "المبلغ إلى"
+    },
+    "settle": {
+      "hasBuyedMessage": "سيتم تصفير دين العميل \"{{name}}\" بمبلغ {{amount}} وإضافته إلى الصندوق. هل تريد المتابعة؟",
+      "hasBuyedSuccess": "تم استلام المبلغ وأضيف إلى الصندوق",
+      "buySuccess": "تم دفع المبلغ وخصمه من الصندوق وتسجيله كمصروف",
+      "buyMessage": "سيتم تصفير دين العميل \"{{name}}\" بمبلغ {{amount}} وخصمه من الصندوق وتسجيله كمصروف. هل تريد المتابعة؟"
+    },
+    "errors": {
+      "required": "يرجى تعبئة الحقول المطلوبة",
+      "invalidAmount": "يرجى إدخال مبلغ صحيح",
+      "debtChanged": "تم تحديث الدين من قبل مستخدم آخر. يرجى التحديث والمحاولة مجدداً",
+      "generic": "حدث خطأ. يرجى المحاولة مرة أخرى"
+    }
+  },
+  "buy": {
+    "title": "الشراء",
+    "addToBill": "إضافة إلى الفاتورة",
+    "saveChanges": "حفظ التعديلات",
+    "validateBill": "تأكيد الفاتورة",
+    "amountPaid": "المبلغ المدفوع",
+    "rest": "الباقي",
+    "tax": "الضريبة",
+    "productFormTitle": "منتج الشراء",
+    "editing": "قيد التعديل",
+    "billListTitle": "الفاتورة الحالية",
+    "billEmpty": "لم تتم إضافة أي منتج بعد",
+    "itemsCount": "{{count}} منتج",
+    "totalBeforeTax": "المجموع قبل الضريبة",
+    "totalAfterTax": "المجموع بعد الضريبة",
+    "scanned": "تم مسح: {{name}}",
+    "fields": {
+      "scan": "مسح الباركود",
+      "scanHint": "امسح الباركود أو اكتب الرمز ثم Enter",
+      "product": "المنتج",
+      "other": "منتج جديد (أخرى...)",
+      "code": "الرمز",
+      "name": "الاسم",
+      "prixAchat": "سعر الشراء",
+      "prixVente": "سعر البيع",
+      "quantite": "الكمية",
+      "quantiteAlerte": "حد التنبيه",
+      "categorie": "الفئة",
+      "otherCategory": "فئة جديدة (أخرى...)",
+      "image": "الصورة",
+      "tax": "الضريبة %"
+    },
+    "placeholders": {
+      "product": "اختر منتجاً",
+      "category": "اختر فئة",
+      "newCategory": "اسم الفئة الجديدة",
+      "scan": "امسح الباركود هنا"
+    },
+    "columns": {
+      "code": "الرمز",
+      "name": "الاسم",
+      "prixAchat": "سعر الشراء",
+      "quantite": "الكمية",
+      "tax": "الضريبة",
+      "amount": "المبلغ",
+      "amountAfterTax": "بعد الضريبة"
+    },
+    "confirm": {
+      "title": "تأكيد الفاتورة",
+      "message": "سيتم حفظ الفاتورة وإضافة الكميات إلى المخزن. هل تريد المتابعة؟"
+    },
+    "success": "تم تأكيد الفاتورة بنجاح",
+    "errors": {
+      "required": "يرجى تعبئة الحقول المطلوبة",
+      "selectProduct": "يرجى اختيار منتج",
+      "invalidNumber": "يرجى إدخال رقم صحيح",
+      "invalidQuantity": "يجب أن تكون الكمية أكبر من صفر",
+      "paidRequired": "يرجى إدخال المبلغ المدفوع",
+      "paidTooHigh": "المبلغ المدفوع لا يمكن أن يتجاوز المجموع",
+      "emptyBill": "أضف منتجاً واحداً على الأقل قبل التأكيد",
+      "noMatchingProduct": "لم يتم العثور على منتج بهذا الرمز",
+      "productMissing": "أحد المنتجات في الفاتورة لم يعد موجوداً",
+      "generic": "حدث خطأ. يرجى المحاولة مرة أخرى"
+    }
+  },
+  "pos": {
+    "title": "نقطة البيع",
+    "back": "رجوع",
+    "client": {
+      "label": "العميل",
+      "none": "بدون عميل",
+      "select": "اختيار عميل",
+      "newClient": "عميل جديد",
+      "search": "بحث عن عميل",
+      "balance": "الرصيد",
+      "clear": "إزالة العميل"
+    },
+    "search": {
+      "placeholder": "بحث بالاسم أو الرمز…",
+      "noResults": "لا توجد منتجات مطابقة"
+    },
+    "view": {
+      "grid": "صور",
+      "list": "جدول"
+    },
+    "categories": {
+      "all": "الكل"
+    },
+    "cart": {
+      "title": "السلة",
+      "empty": "السلة فارغة",
+      "emptyHint": "امسح منتجاً أو انقر عليه لإضافته",
+      "articleOne": "{{count}} منتج",
+      "articleMany": "{{count}} منتجات",
+      "total": "المجموع",
+      "clear": "تفريغ السلة",
+      "confirm": "تأكيد البيع",
+      "clearConfirm": "هل تريد تفريغ السلة؟"
+    },
+    "line": {
+      "remove": "إزالة",
+      "stock": "المخزون: {{qty}}",
+      "outOfStock": "غير متوفر"
+    },
+    "numpad": {
+      "quantity": "الكمية",
+      "amountPaid": "المبلغ المدفوع",
+      "max": "الحد الأقصى: {{max}}",
+      "cancel": "إلغاء",
+      "validate": "تأكيد"
+    },
+    "confirm": {
+      "title": "تأكيد البيع",
+      "clientLabel": "العميل",
+      "articles": "المنتجات",
+      "amountPaidLabel": "المبلغ المدفوع",
+      "restLabel": "الباقي",
+      "restWarning": "سيتم إضافة الباقي إلى دين العميل",
+      "noClientWithRest": "يجب اختيار عميل لتسجيل الباقي",
+      "cancel": "إلغاء",
+      "confirmButton": "تأكيد البيع",
+      "confirmAndPrint": "تأكيد وطباعة"
+    },
+    "success": {
+      "message": "تم البيع بنجاح — رقم {{seq}}"
+    },
+    "errors": {
+      "generic": "حدث خطأ. يرجى المحاولة مرة أخرى",
+      "emptyCart": "السلة فارغة",
+      "amountExceedsTotal": "المبلغ المدفوع لا يمكن أن يتجاوز المجموع",
+      "clientRequired": "يجب اختيار عميل لتسجيل الباقي",
+      "productMissing": "أحد المنتجات لم يعد موجوداً",
+      "clientMissing": "العميل المحدد لم يعد موجوداً",
+      "productNotFound": "لم يتم العثور على منتج بهذا الرمز",
+      "lowStock": "المخزون غير كافٍ — الكمية قد تصبح سالبة"
+    },
+    "receipt": {
+      "number": "إيصال رقم",
+      "date": "التاريخ",
+      "client": "العميل",
+      "walkIn": "زبون عابر",
+      "qty": "الكمية",
+      "item": "المنتج",
+      "price": "الثمن",
+      "total": "المجموع",
+      "paid": "المدفوع",
+      "rest": "الباقي",
+      "thanks": "شكراً لزيارتكم"
+    }
+  },
+  "caisse": {
+    "title": "الصندوق",
+    "balance": "الرصيد الحالي",
+    "initial": "الرصيد الابتدائي",
+    "todayDelta": "حركة اليوم",
+    "type": {
+      "in": "إيداع",
+      "out": "سحب"
+    },
+    "reasons": {
+      "clientHasBuyed": "دفعة من {{clientName}}",
+      "clientBuy": "دفع لـ {{clientName}}",
+      "bill": "فاتورة شراء رقم {{billSeq}}",
+      "billPayment": "دفعة فاتورة رقم {{billSeq}}",
+      "posSale": "بيع POS رقم {{seq}}"
+    },
+    "columns": {
+      "date": "التاريخ",
+      "type": "النوع",
+      "amount": "المبلغ",
+      "reason": "السبب",
+      "source": "المصدر",
+      "balanceAfter": "الرصيد بعد"
+    },
+    "filters": {
+      "type": "النوع",
+      "source": "المصدر",
+      "minAmount": "المبلغ من",
+      "maxAmount": "المبلغ إلى"
+    }
+  },
+  "reports": {
+    "title": "التقارير",
+    "tabs": {
+      "clients": "تقارير العملاء",
+      "bills": "تقارير الفواتير",
+      "pos": "مبيعات POS"
+    },
+    "summary": {
+      "totalIn": "إجمالي الإيداعات",
+      "totalOut": "إجمالي السحوبات",
+      "totalRest": "إجمالي المتبقي"
+    },
+    "clientColumns": {
+      "date": "التاريخ",
+      "clientName": "العميل",
+      "action": "الإجراء",
+      "amount": "المبلغ"
+    },
+    "clientActions": {
+      "client_has_buyed": "دفعة من عميل",
+      "client_buy": "دفع لعميل"
+    },
+    "billColumns": {
+      "seq": "رقم",
+      "date": "التاريخ",
+      "totalBeforeTax": "قبل الضريبة",
+      "totalAfterTax": "بعد الضريبة",
+      "amountPaid": "المدفوع",
+      "rest": "الباقي"
+    },
+    "filters": {
+      "type": "النوع",
+      "hasRest": "مع باقي فقط"
+    },
+    "pay": {
+      "button": "دفع",
+      "title": "دفع فاتورة رقم {{seq}}",
+      "amountLabel": "المبلغ (DH)",
+      "restLabel": "الباقي الحالي",
+      "success": "تم الدفع بنجاح",
+      "errors": {
+        "required": "يرجى إدخال المبلغ",
+        "invalid": "يرجى إدخال مبلغ صحيح أكبر من صفر",
+        "exceedsRest": "المبلغ يجب ألا يتجاوز الباقي",
+        "billGone": "الفاتورة لم تعد موجودة",
+        "generic": "حدث خطأ. يرجى المحاولة مرة أخرى"
+      }
+    },
+    "posTab": {
+      "totalSales": "إجمالي المبيعات",
+      "totalCashIn": "المدخلات النقدية",
+      "totalRest": "الباقي المعلق",
+      "walkIn": "زبون عابر",
+      "viewButton": "عرض",
+      "reprint": "إعادة طبع",
+      "viewModalTitle": "تفاصيل البيع #{{seq}}",
+      "columns": {
+        "seq": "رقم",
+        "date": "التاريخ",
+        "client": "العميل",
+        "items": "المنتجات",
+        "total": "المجموع",
+        "paid": "المدفوع",
+        "rest": "الباقي"
+      },
+      "filters": {
+        "search": "بحث بالعميل أو الرقم",
+        "hasRest": "مع باقي فقط"
+      }
+    }
+  },
+  "depenses": {
+    "title": "المصروفات",
+    "total": "إجمالي المصروفات",
+    "source": {
+      "clientBuy": "شراء عميل",
+      "bill": "فاتورة شراء",
+      "billPayment": "دفع فاتورة",
+      "client_has_buyed": "دفعة من عميل",
+      "client_buy": "دفع لعميل",
+      "bill_payment": "دفع فاتورة",
+      "pos_sale": "بيع POS"
+    },
+    "reasons": {
+      "clientBuy": "دفع للعميل {{clientName}}",
+      "bill": "فاتورة شراء رقم {{billSeq}}",
+      "billPayment": "دفعة فاتورة رقم {{billSeq}}"
+    },
+    "columns": {
+      "date": "التاريخ",
+      "reason": "السبب",
+      "amount": "المبلغ",
+      "source": "المصدر"
+    },
+    "filters": {
+      "search": "بحث في السبب",
+      "source": "المصدر",
+      "minAmount": "المبلغ من",
+      "maxAmount": "المبلغ إلى"
+    }
+  },
+  "alertes": {
+    "title": "التنبيهات",
+    "subtitle": "منتجات وصلت إلى حد التنبيه أو أقل",
+    "empty": "لا توجد تنبيهات. كل المنتجات بكميات آمنة.",
+    "summary": {
+      "total": "إجمالي التنبيهات",
+      "below": "تحت الحد",
+      "at": "عند الحد"
+    },
+    "columns": {
+      "image": "الصورة",
+      "code": "الرمز",
+      "name": "الاسم",
+      "category": "الفئة",
+      "quantite": "الكمية",
+      "quantiteAlerte": "حد التنبيه",
+      "deficit": "النقص",
+      "severity": "الحالة"
+    },
+    "filters": {
+      "search": "بحث بالاسم أو الرمز",
+      "severity": "الحالة",
+      "below": "تحت الحد فقط",
+      "atThreshold": "عند الحد فقط"
+    },
+    "severity": {
+      "below": "تحت الحد",
+      "at": "عند الحد"
+    }
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "userInfo": "معلومات المستخدم",
+    "changePassword": "تغيير كلمة المرور",
+    "password": {
+      "label": "كلمة المرور",
+      "title": "تغيير كلمة المرور",
+      "current": "كلمة المرور الحالية",
+      "new": "كلمة المرور الجديدة",
+      "confirm": "تأكيد كلمة المرور",
+      "success": "تم تغيير كلمة المرور بنجاح",
+      "errors": {
+        "required": "يرجى تعبئة جميع الحقول",
+        "weak": "يجب أن تكون كلمة المرور 6 أحرف على الأقل",
+        "mismatch": "كلمتا المرور غير متطابقتين",
+        "same": "كلمة المرور الجديدة يجب أن تكون مختلفة",
+        "wrongCurrent": "كلمة المرور الحالية غير صحيحة",
+        "tooMany": "محاولات كثيرة. يرجى المحاولة لاحقاً",
+        "requiresRecent": "يرجى تسجيل الدخول من جديد ثم المحاولة",
+        "generic": "حدث خطأ. يرجى المحاولة مرة أخرى"
+      }
+    },
+    "categories": {
+      "title": "إدارة الفئات",
+      "add": "إضافة فئة",
+      "name": "اسم الفئة",
+      "namePlaceholder": "مثال: كتب",
+      "addTitle": "إضافة فئة جديدة",
+      "renameTitle": "تعديل الفئة",
+      "empty": "لا توجد فئات بعد",
+      "deleteTitle": "حذف الفئة",
+      "created": "تمت إضافة الفئة",
+      "updated": "تم تحديث الفئة",
+      "deleted": "تم حذف الفئة",
+      "deleteWarning": "سيتم حذف الفئة \"{{name}}\". قد تصبح المنتجات المرتبطة بها بدون فئة. هل تريد المتابعة؟",
+      "errors": {
+        "duplicate": "هذه الفئة موجودة بالفعل",
+        "generic": "حدث خطأ. يرجى المحاولة مرة أخرى"
+      }
+    },
+    "caisse": {
+      "title": "إعدادات الصندوق",
+      "help": "الرصيد الابتدائي للصندوق. يستخدم عند إنشاء الصندوق لأول مرة.",
+      "initialLabel": "الرصيد الابتدائي (DH)",
+      "saved": "تم الحفظ",
+      "errors": {
+        "invalid": "يرجى إدخال رقم صحيح أكبر من أو يساوي صفر",
+        "generic": "حدث خطأ. يرجى المحاولة مرة أخرى"
+      }
+    }
+  },
+  "auth": {
+    "noRole": "حسابك ليس له دور محدد. يرجى الاتصال بالمسؤول.",
+    "noAccess": "ليس لديك صلاحية الوصول إلى أي صفحة. يرجى الاتصال بالمسؤول.",
+    "noProfile": "لم يتم العثور على ملف تعريف لحسابك. يرجى الاتصال بالمسؤول.",
+    "logout": "تسجيل الخروج"
+  },
+  "step2": {
+    "title": "اختبار i18n",
+    "instructions": "بدّل اللغة لرؤية الترجمة تتغير مباشرة.",
+    "sampleSentence": "هذا نص تجريبي لاختبار الترجمة.",
+    "moneySample": "أمثلة على تنسيق المبالغ",
+    "sidebarSample": "أمثلة على ترجمة القائمة الجانبية"
+  },
+  "users": {
+    "title": "المستخدمون والأدوار",
+    "createRole": "إنشاء دور",
+    "createUser": "إنشاء مستخدم",
+    "roleName": "اسم الدور",
+    "pages": "الصفحات",
+    "fields": "الحقول",
+    "mainAdmin": "المسؤول الرئيسي",
+    "sellerRole": "بائع",
+    "password": "كلمة المرور",
+    "editRole": "تعديل الدور",
+    "deleteUserTitle": "حذف المستخدم",
+    "deleteUserWarning": "سيتم حذف ملف المستخدم في Firestore. لن يتم حذف حساب Firebase Authentication — يجب حذفه يدوياً من وحدة التحكم. هل أنت متأكد؟",
+    "actionsLabel": "إجراءات الصفحة",
+    "fieldsLabel": "الحقول الاختيارية",
+    "roleCreated": "تم إنشاء الدور بنجاح",
+    "userCreated": "تم إنشاء المستخدم بنجاح",
+    "userUpdated": "تم تحديث المستخدم بنجاح",
+    "userDeleted": "تم حذف المستخدم",
+    "actions": {
+      "read": "قراءة",
+      "create": "إنشاء",
+      "edit": "تعديل",
+      "delete": "حذف"
+    },
+    "fieldActions": {
+      "view": "عرض",
+      "create": "إنشاء",
+      "edit": "تعديل"
+    },
+    "fieldNames": {
+      "prixAchat": "سعر الشراء",
+      "ice": "ICE",
+      "createClient": "إنشاء عملاء من نقطة البيع"
+    },
+    "columns": {
+      "username": "اسم المستخدم",
+      "role": "الدور",
+      "createdAt": "تاريخ الإنشاء"
+    },
+    "modal": {
+      "createRoleTitle": "إنشاء دور جديد",
+      "createUserTitle": "إنشاء مستخدم جديد",
+      "editUserRoleTitle": "تغيير دور المستخدم"
+    },
+    "placeholder": {
+      "roleName": "مثال: أمين الصندوق",
+      "username": "مثال: ahmed"
+    },
+    "errors": {
+      "required": "يرجى تعبئة جميع الحقول المطلوبة",
+      "weakPassword": "يجب أن تكون كلمة المرور 6 أحرف على الأقل",
+      "usernameTaken": "اسم المستخدم مستخدم بالفعل",
+      "invalidUsername": "اسم المستخدم غير صالح (بدون مسافات أو @)",
+      "generic": "حدث خطأ. يرجى المحاولة مرة أخرى",
+      "authCreatedNoDoc": "تم إنشاء حساب Firebase لكن تعذر حفظ الملف. يرجى المحاولة مرة أخرى."
+    }
+  },
+  "pwa": {
+    "installTitle": "ثبّت التطبيق",
+    "installSubtitle": "أضف التطبيق إلى شاشتك الرئيسية للوصول السريع",
+    "install": "تثبيت",
+    "dismiss": "إغلاق"
+  }
+}
