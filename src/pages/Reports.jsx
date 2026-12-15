@@ -7,12 +7,14 @@ import { useToast } from "../contexts/ToastContext.jsx";
 import { useReports } from "../hooks/useReports.js";
 import { useBills } from "../hooks/useBills.js";
 import { formatDH } from "../utils/money.js";
+import { deleteOtherExpense } from "../utils/caisse.js";
 import { formatDate, formatDateTime } from "../utils/dates.js";
 import FiltersBar, { FilterGroup } from "../components/FiltersBar.jsx";
 import ExportButton from "../components/ExportButton.jsx";
 import PayBillModal from "../components/PayBillModal.jsx";
 import Modal from "../components/Modal.jsx";
 import POSReceipt from "../components/pos/POSReceipt.jsx";
+import OtherExpenseModal from "../components/OtherExpenseModal.jsx";
 
 const CLIENT_REPORT_TYPES = ["client_has_buyed", "client_buy"];
 
@@ -170,6 +172,61 @@ export default function Reports() {
     0
   );
 
+  // ── SECTION D — Other expenses ─────────────────────────
+  const otherReports = useMemo(
+    () => reports.filter((r) => r.type === "other_expense"),
+    [reports]
+  );
+
+  const [searchD, setSearchD] = useState("");
+  const [dateFromD, setDateFromD] = useState("");
+  const [dateToD, setDateToD] = useState("");
+  const [showAddExpense, setShowAddExpense] = useState(false);
+  const [viewExpense, setViewExpense] = useState(null);
+  const [editingExpense, setEditingExpense] = useState(null);
+  const [deleteExpense, setDeleteExpense] = useState(null);
+
+  const filteredD = useMemo(() => {
+    let list = [...otherReports];
+    if (searchD.trim()) {
+      const q = searchD.trim().toLowerCase();
+      list = list.filter(
+        (r) =>
+          (r.reason || "").toLowerCase().includes(q) ||
+          (r.description || "").toLowerCase().includes(q)
+      );
+    }
+    if (dateFromD || dateToD) {
+      list = list.filter((r) => {
+        const d = r.date?.toDate?.();
+        if (!d) return false;
+        if (dateFromD) {
+          const from = new Date(dateFromD + "T00:00:00");
+          if (d < from) return false;
+        }
+        if (dateToD) {
+          const to = new Date(dateToD + "T23:59:59.999");
+          if (d > to) return false;
+        }
+        return true;
+      });
+    }
+    return list;
+  }, [otherReports, searchD, dateFromD, dateToD]);
+
+  const totalD = filteredD.reduce((s, r) => s + Number(r.total || 0), 0);
+
+  const handleDeleteExpense = async () => {
+    if (!deleteExpense) return;
+    try {
+      await deleteOtherExpense({ reportId: deleteExpense.id });
+      toast.success(t("otherExpense.deleted"));
+      setDeleteExpense(null);
+    } catch {
+      toast.error(t("otherExpense.errors.generic"));
+    }
+  };
+
   const handleReprint = (bill) => {
     setReceiptData({
       seq: bill.seq,
@@ -219,11 +276,19 @@ export default function Reports() {
         >
           {t("reports.tabs.pos")}
         </button>
+        <button
+          type="button"
+          className={`tab-button ${tab === "other" ? "is-active" : ""}`}
+          onClick={() => setTab("other")}
+        >
+          {t("reports.tabs.other")}
+        </button>
       </div>
 
       {/* ──────── SECTION A ──────── */}
       {tab === "clients" && (
         <>
+          {/* ... unchanged ... */}
           <div className="page-header" style={{ marginTop: "var(--space-3)" }}>
             <div className="stats-grid" style={{ flex: 1 }}>
               <div className="stat-card">
@@ -370,6 +435,7 @@ export default function Reports() {
       {/* ──────── SECTION B — Purchase bills ──────── */}
       {tab === "bills" && (
         <>
+          {/* ... unchanged ... */}
           <div className="page-header" style={{ marginTop: "var(--space-3)" }}>
             <div className="stats-grid" style={{ flex: 1 }}>
               <div className="stat-card">
@@ -519,6 +585,7 @@ export default function Reports() {
       {/* ──────── SECTION C — POS sales ──────── */}
       {tab === "pos" && (
         <>
+          {/* ... unchanged ... */}
           <div className="page-header" style={{ marginTop: "var(--space-3)" }}>
             <div className="stats-grid" style={{ flex: 1 }}>
               <div className="stat-card">
@@ -693,6 +760,160 @@ export default function Reports() {
         </>
       )}
 
+      {/* ──────── SECTION D — Other expenses ──────── */}
+      {tab === "other" && (
+        <>
+          <div className="page-header" style={{ marginTop: "var(--space-3)" }}>
+            <div className="stats-grid" style={{ flex: 1 }}>
+              <div className="stat-card">
+                <span className="stat-label">
+                  {t("reports.otherTab.total")}
+                </span>
+                <span
+                  className={`stat-value ${
+                    totalD > 0 ? "text-danger" : "text-success"
+                  }`}
+                >
+                  {formatDH(totalD)}
+                </span>
+              </div>
+            </div>
+            <div className="flex gap-1">
+              {canEdit && (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setShowAddExpense(true)}
+                >
+                  + {t("otherExpense.addButton")}
+                </button>
+              )}
+              <ExportButton
+                rows={filteredD}
+                columns={[
+                  {
+                    key: "date",
+                    label: t("reports.otherTab.columns.date"),
+                    format: (r) => formatDate(r.date, lang),
+                  },
+                  {
+                    key: "reason",
+                    label: t("reports.otherTab.columns.reason"),
+                  },
+                  {
+                    key: "description",
+                    label: t("reports.otherTab.columns.description"),
+                  },
+                  {
+                    key: "total",
+                    label: t("reports.otherTab.columns.total"),
+                    format: (r) => formatDH(r.total),
+                  },
+                ]}
+                filename="reports-other-expenses"
+              />
+            </div>
+          </div>
+
+          <FiltersBar>
+            <FilterGroup label={t("common.search")}>
+              <input
+                className="input"
+                type="text"
+                value={searchD}
+                onChange={(e) => setSearchD(e.target.value)}
+                placeholder={t("reports.otherTab.filters.search")}
+              />
+            </FilterGroup>
+            <FilterGroup label={t("common.from")}>
+              <input
+                className="input"
+                type="date"
+                value={dateFromD}
+                onChange={(e) => setDateFromD(e.target.value)}
+              />
+            </FilterGroup>
+            <FilterGroup label={t("common.to")}>
+              <input
+                className="input"
+                type="date"
+                value={dateToD}
+                onChange={(e) => setDateToD(e.target.value)}
+              />
+            </FilterGroup>
+          </FiltersBar>
+
+          <div className="table-wrapper">
+            {reportsLoading ? (
+              <div className="table-empty">
+                <span className="spinner" />
+              </div>
+            ) : filteredD.length === 0 ? (
+              <div className="table-empty">{t("common.noData")}</div>
+            ) : (
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>{t("reports.otherTab.columns.date")}</th>
+                    <th>{t("reports.otherTab.columns.reason")}</th>
+                    <th>{t("reports.otherTab.columns.description")}</th>
+                    <th>{t("reports.otherTab.columns.total")}</th>
+                    <th>{t("common.actions")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredD.map((r) => (
+                    <tr
+                      key={r.id}
+                      onClick={() => setViewExpense(r)}
+                      style={{ cursor: "pointer" }}
+                    >
+                      <td className="text-sm text-muted">
+                        {formatDate(r.date, lang)}
+                      </td>
+                      <td className="text-bold">{r.reason || "—"}</td>
+                      <td className="text-muted">{r.description || "—"}</td>
+                      <td className="text-bold text-danger">
+                        {formatDH(r.total)}
+                      </td>
+                      <td>
+                        {canEdit ? (
+                          <div className="flex gap-1 flex-wrap">
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setEditingExpense(r);
+                              }}
+                            >
+                              {t("common.edit")}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-sm text-danger"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setDeleteExpense(r);
+                              }}
+                            >
+                              {t("common.delete")}
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-muted text-xs">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </>
+      )}
+
+      {/* ──────── Modals ──────── */}
       {payingBill && (
         <PayBillModal
           bill={payingBill}
@@ -722,9 +943,7 @@ export default function Reports() {
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => {
-                  handleReprint(viewSale);
-                }}
+                onClick={() => handleReprint(viewSale)}
               >
                 {t("reports.posTab.reprint")}
               </button>
@@ -768,6 +987,140 @@ export default function Reports() {
               </span>
             </div>
           )}
+        </Modal>
+      )}
+
+      {/* Other Expense Modal — add new */}
+      {showAddExpense && (
+        <OtherExpenseModal
+          open
+          onClose={() => setShowAddExpense(false)}
+          onSuccess={() => setShowAddExpense(false)}
+          createdBy={user?.uid || ""}
+        />
+      )}
+
+      {/* Other Expense — detail view */}
+      {viewExpense && (
+        <Modal
+          open
+          title={t("reports.otherTab.detailsTitle")}
+          onClose={() => setViewExpense(null)}
+          footer={
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setViewExpense(null)}
+            >
+              {t("common.dismiss")}
+            </button>
+          }
+        >
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: "10px",
+            }}
+          >
+            <div>
+              <strong>{t("reports.otherTab.columns.date")}:</strong>{" "}
+              <span className="text-muted">
+                {formatDateTime(viewExpense.date, lang)}
+              </span>
+            </div>
+            <div>
+              <strong>{t("reports.otherTab.columns.reason")}:</strong>{" "}
+              {viewExpense.reason || "—"}
+            </div>
+            {viewExpense.description && (
+              <div>
+                <strong>
+                  {t("reports.otherTab.columns.description")}:
+                </strong>{" "}
+                {viewExpense.description}
+              </div>
+            )}
+            {viewExpense.productName && (
+              <div>
+                <strong>{t("otherExpense.fields.product")}:</strong>{" "}
+                {viewExpense.productName}
+              </div>
+            )}
+            {viewExpense.quantity != null && (
+              <div>
+                <strong>{t("otherExpense.fields.quantity")}:</strong>{" "}
+                {viewExpense.quantity}
+              </div>
+            )}
+            <div>
+              <strong>{t("otherExpense.fields.amount")}:</strong>{" "}
+              {formatDH(viewExpense.amount || 0)}
+            </div>
+            {Number(viewExpense.otherAmount) > 0 && (
+              <div>
+                <strong>
+                  {t("otherExpense.fields.otherAmount")}:
+                </strong>{" "}
+                {formatDH(viewExpense.otherAmount)}
+              </div>
+            )}
+            <div
+              style={{
+                borderTop: "1px solid var(--color-border, #eee)",
+                paddingTop: 10,
+              }}
+            >
+              <strong>{t("reports.otherTab.columns.total")}:</strong>{" "}
+              <span className="text-bold text-danger">
+                {formatDH(viewExpense.total)}
+              </span>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* Edit Other Expense */}
+      {editingExpense && (
+        <OtherExpenseModal
+          open
+          editingReport={editingExpense}
+          onClose={() => setEditingExpense(null)}
+          onSuccess={() => setEditingExpense(null)}
+          createdBy={user?.uid || ""}
+        />
+      )}
+
+      {/* Delete Other Expense Confirm */}
+      {deleteExpense && (
+        <Modal
+          open
+          title={t("otherExpense.deleteTitle")}
+          onClose={() => setDeleteExpense(null)}
+          footer={
+            <>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setDeleteExpense(null)}
+              >
+                {t("common.cancel")}
+              </button>
+              <button
+                type="button"
+                className="btn btn-danger"
+                onClick={handleDeleteExpense}
+              >
+                {t("common.delete")}
+              </button>
+            </>
+          }
+        >
+          <p>
+            {t("otherExpense.deleteWarning", {
+              reason: deleteExpense.reason || "",
+            })}
+          </p>
         </Modal>
       )}
 

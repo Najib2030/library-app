@@ -11,6 +11,7 @@ import { usePosCart } from "../hooks/usePosCart.js";
 import { completePosSale } from "../utils/caisse.js";
 import ClientFormModal from "../components/ClientFormModal.jsx";
 import ConfirmDialog from "../components/ConfirmDialog.jsx";
+import OtherExpenseModal from "../components/OtherExpenseModal.jsx";
 import POSTopbar from "../components/pos/POSTopbar.jsx";
 import POSCartPanel from "../components/pos/POSCartPanel.jsx";
 import POSBrowser from "../components/pos/POSBrowser.jsx";
@@ -18,6 +19,7 @@ import POSClientPickerDrawer from "../components/pos/POSClientPickerDrawer.jsx";
 import POSNumericPad from "../components/pos/POSNumericPad.jsx";
 import POSConfirmModal from "../components/pos/POSConfirmModal.jsx";
 import POSReceipt from "../components/pos/POSReceipt.jsx";
+import POSTariffModal from "../components/pos/POSTariffModal.jsx";
 
 export default function POS() {
   const { t } = useTranslation();
@@ -35,6 +37,7 @@ export default function POS() {
   const [showClientPicker, setShowClientPicker] = useState(false);
   const [showNewClient, setShowNewClient] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [showOtherExpense, setShowOtherExpense] = useState(false);
 
   // Quantity numpad (opened from cart lines)
   const [qtyNumpad, setQtyNumpad] = useState(null); // { productId, value }
@@ -44,21 +47,28 @@ export default function POS() {
 
   // Busy state
   const [processing, setProcessing] = useState(false);
+  const [tariffTarget, setTariffTarget] = useState(null);
 
-  // Product lookup helper
+  // ── Sellable products: hide raw materials (types.raw) from POS ──
+  const sellableProducts = useMemo(
+    () => products.filter((p) => p.type !== "raw"),
+    [products]
+  );
+
+  // Product lookup helper (only sellable products)
   const findProduct = useCallback(
     (code) => {
       const q = String(code).toLowerCase().trim();
       if (!q) return null;
       return (
-        products.find(
+        sellableProducts.find(
           (p) =>
             (p.code || "").toLowerCase() === q ||
             (p.barcode || "").toLowerCase() === q
         ) || null
       );
     },
-    [products]
+    [sellableProducts]
   );
 
   // Over-stock warning (fires once per line, on the transition to over)
@@ -94,7 +104,11 @@ export default function POS() {
 
   useBarcodeScanner({
     onScan: handleScan,
-    enabled: !showConfirm && !showClientPicker && !showNewClient,
+    enabled:
+      !showConfirm &&
+      !showClientPicker &&
+      !showNewClient &&
+      !showOtherExpense,
   });
 
   // Client helpers
@@ -107,10 +121,24 @@ export default function POS() {
 
   const handleClientSelected = useCallback(
     (client) => {
-      dispatch({ type: "SET_CLIENT", client });
+      dispatch({ type: "SET_CLIENT", client, products: sellableProducts });
       setShowClientPicker(false);
     },
-    [dispatch]
+    [dispatch, sellableProducts]
+  );
+
+  const handleTariffSelect = useCallback(
+    (tarifIndex, prixVente) => {
+      if (tariffTarget) {
+        dispatch({
+          type: "SET_TARIFF",
+          productId: tariffTarget.productId,
+          tarifIndex,
+          prixVente,
+        });
+      }
+    },
+    [tariffTarget, dispatch]
   );
 
   const handleClientCleared = useCallback(() => {
@@ -272,10 +300,11 @@ export default function POS() {
           onClearClient={handleClientCleared}
           onClear={() => setShowClearConfirm(true)}
           onConfirm={() => setShowConfirm(true)}
+          onPriceClick={(line) => setTariffTarget(line)}
         />
 
         <POSBrowser
-          products={products}
+          products={sellableProducts}
           categories={categories}
           cartLines={state.lines}
           searchQuery={state.searchQuery}
@@ -287,6 +316,7 @@ export default function POS() {
           }
           onViewChange={(v) => dispatch({ type: "SET_VIEW", view: v })}
           onAddProduct={handleAddProduct}
+          onOpenOtherExpense={() => setShowOtherExpense(true)}
         />
       </div>
 
@@ -347,6 +377,27 @@ export default function POS() {
         onCancel={() => setShowClearConfirm(false)}
         onConfirm={handleClearCart}
       />
+
+      {tariffTarget && (
+        <POSTariffModal
+          product={sellableProducts.find(
+            (p) => p.id === tariffTarget.productId
+          )}
+          selectedTarifIndex={tariffTarget.tarifIndex}
+          onSelect={handleTariffSelect}
+          onClose={() => setTariffTarget(null)}
+        />
+      )}
+
+      {showOtherExpense && (
+        <OtherExpenseModal
+          open
+          onClose={() => setShowOtherExpense(false)}
+          onSuccess={() => setShowOtherExpense(false)}
+          createdBy={user?.uid || ""}
+          useNumpad
+        />
+      )}
 
       {receiptData &&
         createPortal(<POSReceipt data={receiptData} />, document.body)}

@@ -3292,3 +3292,174 @@ small { font-size: 0.8125rem; }
   }
   .pos-line-total { min-width: 60px; font-size: 0.8125rem; }
 }
+
+/* ==========================================================
+   Tag Input (Description field)
+   ========================================================== */
+.tag-input-wrapper {
+  position: relative;
+}
+
+.tag-input-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-bg-alt);
+  min-height: var(--input-height);
+  align-items: center;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.tag-input-box:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+  border-radius: var(--radius-full);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.tag-pill button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background-color: transparent;
+  color: var(--color-primary);
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.tag-pill button:hover {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+.tag-input-field {
+  flex: 1;
+  min-width: 120px;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 0.875rem;
+  padding: var(--space-1);
+}
+
+.tag-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background-color: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 100;
+  margin-top: 4px;
+  list-style: none;
+  padding: var(--space-1) 0;
+}
+
+.tag-dropdown li {
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.tag-dropdown li:hover {
+  background-color: var(--color-bg-hover);
+}
+
+/* ==========================================================
+   POS Tariff Features
+   ========================================================== */
+
+.pos-line-price-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: color var(--transition);
+}
+
+.pos-line-price-btn:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.pos-tarif-badge {
+  background-color: var(--color-primary-light);
+  color: var(--color-primary);
+  padding: 0 4px;
+  border-radius: var(--radius-sm);
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pos-tariff-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.pos-tariff-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: all var(--transition);
+  cursor: pointer;
+}
+
+.pos-tariff-item:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-bg-hover);
+}
+
+.pos-tariff-item.is-selected {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-light);
+}
+
+.pos-tariff-name {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.pos-tariff-price {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--color-primary);
+}
+
+.pos-tarif-badge-custom {
+  background-color: var(--color-warning-light);
+  color: var(--color-warning);
+  text-transform: uppercase;
+  font-size: 0.6rem;
+}

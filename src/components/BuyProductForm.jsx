@@ -15,6 +15,7 @@ const EMPTY = {
   productId: "",
   isOther: false,
   code: "",
+  reference: "",
   name: "",
   prixAchat: "",
   prixVente: "",
@@ -220,6 +221,7 @@ export default function BuyProductForm({
       _id: newId(),
       productId: form.isOther ? null : form.productId,
       code: form.code.trim(),
+      reference: form.isOther ? form.reference.trim() : null,
       name: form.name.trim(),
       prixAchat: Number(form.prixAchat),
       prixVente: form.isOther ? Number(form.prixVente) : null,
@@ -306,6 +308,18 @@ export default function BuyProductForm({
                 disabled={!form.isOther}
               />
             </div>
+
+            {form.isOther && (
+              <div className="form-group">
+                <label className="form-label">{t("buy.fields.reference")}</label>
+                <input
+                  className="input"
+                  type="text"
+                  value={form.reference}
+                  onChange={(e) => setField("reference", e.target.value)}
+                />
+              </div>
+            )}
 
             <div className="form-group">
               <label className="form-label">{t("buy.fields.name")}</label>

@@ -79,13 +79,13 @@ export default function POSNumericPad({
               {d}
             </button>
           ))}
-          <button
+          {/* <button
             type="button"
             className="pos-numpad-key pos-numpad-key-clear"
             onClick={clear}
           >
             C
-          </button>
+          </button> */}
           <button
             type="button"
             className="pos-numpad-key"

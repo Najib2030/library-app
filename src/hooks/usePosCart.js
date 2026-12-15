@@ -1,8 +1,8 @@
 import { useReducer, useMemo } from "react";
 
 const initialState = {
-  lines: [],       // [{ productId, code, name, prixVente, image, quantite }]
-  client: null,    // { id, name, ilMeDois, jeLuiDois } | null
+  lines: [],       // [{ productId, code, name, prixVente, image, quantite, tarifIndex, isTarifManual, _tariffs }]
+  client: null,    // { id, name, ilMeDois, jeLuiDois, tariff } | null
   view: typeof localStorage !== "undefined"
     ? localStorage.getItem("pos-view") || "grid"
     : "grid",
@@ -10,11 +10,32 @@ const initialState = {
   activeCategory: "all",
 };
 
+// Helper to get the price based on the tariff index
+export function getPriceForTariff(product, tarifIndex) {
+  const tariffs = [Number(product.prixVente), ...(product.additionalTarifs || []).map(Number)];
+  const index = Math.max(1, Math.min(tarifIndex, tariffs.length));
+  return {
+    tarifIndex: index,
+    prixVente: tariffs[index - 1]
+  };
+}
+
+function getDefaultTarif(product, client) {
+  const tariffs = [Number(product.prixVente), ...(product.additionalTarifs || []).map(Number)];
+  const target = client?.tariff || 1;
+  const finalIndex = Math.min(target, tariffs.length);
+  return {
+    tarifIndex: finalIndex,
+    prixVente: tariffs[finalIndex - 1]
+  };
+}
+
 function reducer(state, action) {
   switch (action.type) {
     case "ADD_PRODUCT": {
       const p = action.product;
       const existing = state.lines.find((l) => l.productId === p.id);
+      
       if (existing) {
         return {
           ...state,
@@ -25,6 +46,10 @@ function reducer(state, action) {
           ),
         };
       }
+      
+      const defaultT = getDefaultTarif(p, state.client);
+      const tariffsArr = [Number(p.prixVente), ...(p.additionalTarifs || []).map(Number)];
+
       return {
         ...state,
         lines: [
@@ -33,11 +58,44 @@ function reducer(state, action) {
             productId: p.id,
             code: p.code,
             name: p.name,
-            prixVente: Number(p.prixVente),
+            prixVente: defaultT.prixVente,
+            tarifIndex: defaultT.tarifIndex,
+            isTarifManual: false,
             image: p.image || "",
             quantite: 1,
+            _tariffs: tariffsArr, // Store the tariffs here so we don't need the full product later
           },
         ],
+      };
+    }
+    case "SET_CLIENT": {
+      const newClient = action.client;
+      
+      // Update prices of lines that haven't been manually changed
+      const updatedLines = state.lines.map(line => {
+        if (line.isTarifManual) return line;
+        
+        const tariffs = line._tariffs || [line.prixVente];
+        const target = newClient?.tariff || 1;
+        const finalIndex = Math.min(target, tariffs.length);
+        
+        return {
+          ...line,
+          prixVente: tariffs[finalIndex - 1],
+          tarifIndex: finalIndex
+        };
+      });
+
+      return { ...state, client: newClient, lines: updatedLines };
+    }
+    case "SET_TARIFF": {
+      return {
+        ...state,
+        lines: state.lines.map((l) =>
+          l.productId === action.productId
+            ? { ...l, prixVente: action.prixVente, tarifIndex: action.tarifIndex, isTarifManual: true }
+            : l
+        ),
       };
     }
     case "INCREMENT": {
@@ -77,9 +135,6 @@ function reducer(state, action) {
     }
     case "CLEAR": {
       return { ...state, lines: [], client: null };
-    }
-    case "SET_CLIENT": {
-      return { ...state, client: action.client };
     }
     case "SET_VIEW": {
       try {

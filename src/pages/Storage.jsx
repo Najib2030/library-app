@@ -1,22 +1,23 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { deleteDoc, doc, db } from "../firebase/config.js";
+import { MdPrecisionManufacturing } from "react-icons/md";
 import { useAuth } from "../contexts/AuthContext.jsx";
 import { useLang } from "../contexts/LangContext.jsx";
 import { useProducts } from "../hooks/useProducts.js";
 import { useCategories } from "../hooks/useCategories.js";
 import { formatDH } from "../utils/money.js";
-import { formatDate } from "../utils/dates.js";
-import FiltersBar, { FilterGroup } from "../components/FiltersBar.jsx";
-import ProductFormModal from "../components/ProductFormModal.jsx";
-import ConfirmDialog from "../components/ConfirmDialog.jsx";
 import { useToast } from "../contexts/ToastContext.jsx";
 import ExportButton from "../components/ExportButton.jsx";
+import FiltersBar, { FilterGroup } from "../components/FiltersBar.jsx";
+import ProductFormModal from "../components/ProductFormModal.jsx";
+import ProductionModal from "../components/ProductionModal.jsx";
+import ConfirmDialog from "../components/ConfirmDialog.jsx";
 
 export default function Storage() {
   const { t } = useTranslation();
   const { lang } = useLang();
-  const { can, canField } = useAuth();
+  const { user, can, canField } = useAuth();
   const toast = useToast();
 
   const { products, loading } = useProducts();
@@ -27,7 +28,8 @@ export default function Storage() {
   const canDelete = can("storage", "delete");
   const seePrixAchat = canField("storage", "prixAchat", "view");
 
-  // ── Filters ──
+  const [activeTab, setActiveTab] = useState("finished");
+
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [minQty, setMinQty] = useState("");
@@ -36,8 +38,8 @@ export default function Storage() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
 
-  // ── Modals ──
   const [showForm, setShowForm] = useState(false);
+  const [showProduction, setShowProduction] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [deletingProduct, setDeletingProduct] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -48,11 +50,18 @@ export default function Storage() {
   const filtered = useMemo(() => {
     let list = [...products];
 
+    if (activeTab === "raw") {
+      list = list.filter((p) => p.type === "raw");
+    } else {
+      list = list.filter((p) => p.type !== "raw");
+    }
+
     if (search.trim()) {
       const q = search.trim().toLowerCase();
       list = list.filter(
         (p) =>
           (p.code || "").toLowerCase().includes(q) ||
+          (p.reference || "").toLowerCase().includes(q) ||
           (p.name || "").toLowerCase().includes(q)
       );
     }
@@ -97,6 +106,7 @@ export default function Storage() {
     return list;
   }, [
     products,
+    activeTab,
     search,
     categoryFilter,
     minQty,
@@ -121,6 +131,15 @@ export default function Storage() {
     }
   };
 
+  const handleEdit = (p) => {
+    setEditingProduct(p);
+    if (p.isProduced) {
+      setShowProduction(true);
+    } else {
+      setShowForm(true);
+    }
+  };
+
   return (
     <div className="page">
       <div className="page-header">
@@ -131,20 +150,37 @@ export default function Storage() {
             columns={[
               { key: "seq", label: t("storage.columns.seq") },
               { key: "code", label: t("storage.columns.code") },
+              { key: "reference", label: t("storage.columns.reference") },
               { key: "name", label: t("storage.columns.name") },
               { key: "categorie", label: t("storage.columns.categorie") },
               ...(seePrixAchat
                 ? [{ key: "prixAchat", label: t("storage.columns.prixAchat") }]
                 : []),
-              { key: "prixVente", label: t("storage.columns.prixVente") },
+              ...(activeTab === "finished"
+                ? [{ key: "prixVente", label: t("storage.columns.prixVente") }]
+                : []),
               { key: "quantite", label: t("storage.columns.quantite") },
               {
                 key: "quantiteAlerte",
                 label: t("storage.columns.quantiteAlerte"),
               },
             ]}
-            filename="products"
+            filename={activeTab === "raw" ? "raw-materials" : "products"}
           />
+
+          {canCreate && activeTab === "finished" && (
+            <button
+              type="button"
+              className="btn btn-success"
+              onClick={() => {
+                setEditingProduct(null);
+                setShowProduction(true);
+              }}
+            >
+              <MdPrecisionManufacturing size={18} /> {t("production.produceButton")}
+            </button>
+          )}
+
           {canCreate && (
             <button
               type="button"
@@ -158,6 +194,23 @@ export default function Storage() {
             </button>
           )}
         </div>
+      </div>
+
+      <div className="tabs" style={{ marginBottom: "var(--space-2)" }}>
+        <button
+          type="button"
+          className={`tab-button ${activeTab === "finished" ? "is-active" : ""}`}
+          onClick={() => setActiveTab("finished")}
+        >
+          {t("storage.types.finished")}
+        </button>
+        <button
+          type="button"
+          className={`tab-button ${activeTab === "raw" ? "is-active" : ""}`}
+          onClick={() => setActiveTab("raw")}
+        >
+          {t("storage.types.raw")}
+        </button>
       </div>
 
       <FiltersBar>
@@ -252,12 +305,15 @@ export default function Storage() {
                 <th>{t("storage.columns.seq")}</th>
                 <th>{t("storage.columns.image")}</th>
                 <th>{t("storage.columns.code")}</th>
+                <th>{t("storage.columns.reference")}</th>
                 <th>{t("storage.columns.name")}</th>
                 <th>{t("storage.columns.categorie")}</th>
                 {seePrixAchat && (
                   <th>{t("storage.columns.prixAchat")}</th>
                 )}
-                <th>{t("storage.columns.prixVente")}</th>
+                {activeTab === "finished" && (
+                  <th>{t("storage.columns.prixVente")}</th>
+                )}
                 <th>{t("storage.columns.quantite")}</th>
                 <th>{t("storage.columns.quantiteAlerte")}</th>
                 <th>{t("common.actions")}</th>
@@ -287,6 +343,7 @@ export default function Storage() {
                       )}
                     </td>
                     <td className="text-bold">{p.code}</td>
+                    <td className="text-muted text-sm">{p.reference || "—"}</td>
                     <td>{p.name}</td>
                     <td>
                       {p.categorie ? (
@@ -304,7 +361,9 @@ export default function Storage() {
                           : "—"}
                       </td>
                     )}
-                    <td>{formatDH(p.prixVente)}</td>
+                    {activeTab === "finished" && (
+                      <td>{formatDH(p.prixVente || 0)}</td>
+                    )}
                     <td>
                       <span
                         className={alert ? "text-danger text-bold" : ""}
@@ -319,10 +378,7 @@ export default function Storage() {
                           <button
                             type="button"
                             className="btn btn-ghost btn-sm"
-                            onClick={() => {
-                              setEditingProduct(p);
-                              setShowForm(true);
-                            }}
+                            onClick={() => handleEdit(p)}
                           >
                             {t("common.edit")}
                           </button>
@@ -373,6 +429,24 @@ export default function Storage() {
         />
       )}
 
+      {showProduction && (
+        <ProductionModal
+          product={editingProduct}
+          rawMaterials={products.filter((p) => p.type === "raw")}
+          categories={categories}
+          allProducts={products}
+          createdBy={user?.uid || ""}
+          onClose={() => {
+            setShowProduction(false);
+            setEditingProduct(null);
+          }}
+          onSuccess={() => {
+            setShowProduction(false);
+            setEditingProduct(null);
+          }}
+        />
+      )}
+
       <ConfirmDialog
         open={!!deletingProduct}
         title={t("storage.deleteTitle")}
@@ -382,9 +456,7 @@ export default function Storage() {
         confirmLabel={t("common.delete")}
         danger
         busy={deleting}
-        onCancel={() =>
-          deleting ? null : setDeletingProduct(null)
-        }
+        onCancel={() => (deleting ? null : setDeletingProduct(null))}
         onConfirm={handleDelete}
       />
     </div>

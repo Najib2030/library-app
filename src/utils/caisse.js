@@ -2,6 +2,7 @@ import {
   db,
   doc,
   collection,
+  getDoc,
   getDocs,
   query,
   where,
@@ -272,7 +273,8 @@ export async function validateBill({ items, amountPaid, createdBy }) {
       tx.set(newProductRefs[idx], {
         seq: productsCounterStart + idx + 1,
         code: item.code,
-        barcode: item.code,
+        reference: item.reference || "",
+        barcode: item.code + (item.reference ? `-${item.reference}` : ""),
         name: item.name,
         prixAchat: Number(item.prixAchat),
         prixVente: Number(item.prixVente),
@@ -629,4 +631,550 @@ export async function completePosSale({
   });
 
   return { billId: billRef.id, seq: resultSeq };
+}
+
+// ==========================================================
+// PRODUCE PRODUCT (Manufacturing)
+// ==========================================================
+export async function produceProduct({ finalProductData, materialsToConsume, createdBy }) {
+  const productsCounterRef = doc(db, "counters", "products");
+  
+  const newProductRef = doc(collection(db, "products"));
+  const materialRefs = materialsToConsume.map((m) => doc(db, "products", m.id));
+
+  await runTransaction(db, async (tx) => {
+    // 1. READ
+    const counterSnap = await tx.get(productsCounterRef);
+    const materialSnaps = await Promise.all(materialRefs.map((r) => tx.get(r)));
+
+    // 2. VALIDATE & COMPUTE
+    for (let i = 0; i < materialSnaps.length; i++) {
+      if (!materialSnaps[i].exists()) throw new Error("PRODUCT_MISSING");
+      // Optional: We could strictly block if stock < qty, but per previous POS logic, we warn/allowed negative. Let's block here to be safe for manufacturing.
+      const currentQty = Number(materialSnaps[i].data().quantite) || 0;
+      if (currentQty < materialsToConsume[i].qty) {
+        // Throw a custom error so UI can catch it
+        throw new Error("INSUFFICIENT_STOCK");
+      }
+    }
+
+    const counterStart = counterSnap.exists() ? Number(counterSnap.data().value) || 0 : 0;
+    const newSeq = counterStart + 1;
+
+    // 3. WRITE
+    // a. Deduct materials
+    materialsToConsume.forEach((mat, idx) => {
+      const currentQty = Number(materialSnaps[idx].data().quantite) || 0;
+      tx.update(materialRefs[idx], {
+        quantite: currentQty - mat.qty,
+        updatedAt: serverTimestamp(),
+      });
+    });
+
+    // b. Create final product
+    tx.set(newProductRef, {
+      ...finalProductData,
+      seq: newSeq,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+      createdBy,
+    });
+
+    // c. Update counter
+    tx.set(productsCounterRef, { value: newSeq }, { merge: true });
+  });
+}
+
+// ==========================================================
+// UPDATE PRODUCED PRODUCT (edit a manufactured product)
+// ==========================================================
+export async function updateProducedProduct({
+  productId,
+  oldQuantite,
+  oldBom,
+  finalProductData,
+  newBom,
+  createdBy,
+}) {
+  if (!productId) throw new Error("MISSING_PRODUCT");
+
+  const productRef = doc(db, "products", productId);
+
+  const oldMap = new Map();
+  (oldBom || []).forEach((b) => {
+    if (b.materialId) oldMap.set(b.materialId, Number(b.qty) || 0);
+  });
+  const newMap = new Map();
+  (newBom || []).forEach((b) => {
+    if (b.materialId) newMap.set(b.materialId, Number(b.qty) || 0);
+  });
+  const allMaterialIds = Array.from(
+    new Set([...oldMap.keys(), ...newMap.keys()])
+  );
+
+  const matRefs = allMaterialIds.map((id) => doc(db, "products", id));
+
+  await runTransaction(db, async (tx) => {
+    const productSnap = await tx.get(productRef);
+    if (!productSnap.exists()) throw new Error("PRODUCT_MISSING");
+
+    const matSnaps = await Promise.all(matRefs.map((r) => tx.get(r)));
+
+    const oldQty = Number(oldQuantite) || 0;
+    const newQty = Number(finalProductData.quantite) || 0;
+
+    const diffs = [];
+    for (let i = 0; i < allMaterialIds.length; i++) {
+      const id = allMaterialIds[i];
+      const snap = matSnaps[i];
+      if (!snap.exists()) continue; // deleted material — skip
+
+      const oldPerUnit = oldMap.get(id) || 0;
+      const newPerUnit = newMap.get(id) || 0;
+      const oldTotal = oldPerUnit * oldQty;
+      const newTotal = newPerUnit * newQty;
+      const diff = newTotal - oldTotal;
+
+      if (Math.abs(diff) < 1e-9) continue;
+
+      const available = Number(snap.data().quantite) || 0;
+
+      if (diff > 0 && available < diff - 1e-9) {
+        throw new Error("INSUFFICIENT_STOCK");
+      }
+
+      diffs.push({ ref: matRefs[i], available, diff });
+    }
+
+    // Apply diffs — positive deducts, negative returns to stock
+    for (const d of diffs) {
+      const newStock = d.available - d.diff;
+      tx.update(d.ref, {
+        quantite: Math.round(newStock * 10000) / 10000,
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    // Update final product document
+    tx.update(productRef, {
+      ...finalProductData,
+      bom: newBom.map((b) => ({
+        materialId: b.materialId,
+        qty: Number(b.qty),
+      })),
+      isProduced: true,
+      updatedAt: serverTimestamp(),
+      editedBy: createdBy || null,
+    });
+  });
+}
+
+// ==========================================================
+// OTHER EXPENSE (Reports page → Other expenses tab)
+// ==========================================================
+export async function createOtherExpense({
+  reason,
+  description,
+  productId,
+  productName,
+  quantity,
+  amount,
+  otherAmount,
+  createdBy,
+}) {
+  if (!reason || !reason.trim()) throw new Error("REASON_REQUIRED");
+
+  const amt = Number(amount) || 0;
+  const otherAmt = Number(otherAmount) || 0;
+  const qty = productId ? (Number(quantity) || 1) : 1;
+
+  if (amt < 0 || otherAmt < 0) throw new Error("INVALID_AMOUNT");
+  if (!productId && amt <= 0 && otherAmt <= 0) throw new Error("INVALID_AMOUNT");
+
+  const total = amt * (productId ? qty : 1) + otherAmt;
+
+  // Caisse deduction:
+  //   - otherAmount always affects caisse (when > 0)
+  //   - amount only affects caisse when NO product is selected
+  let caisseDeduction = 0;
+  if (otherAmt > 0) caisseDeduction += otherAmt;
+  if (!productId && amt > 0) caisseDeduction += amt;
+
+  const caisseRef = doc(db, "caisse", "main");
+  const settingsRef = doc(db, "settings", "main");
+  const reportRef = doc(collection(db, "reports"));
+  const caisseTxRef = doc(collection(db, "caisseTransactions"));
+  const depenseRef =
+    caisseDeduction > 0 ? doc(collection(db, "depenses")) : null;
+  const productRef = productId ? doc(db, "products", productId) : null;
+
+  await runTransaction(db, async (tx) => {
+    // ── READS ──
+    const settingsSnap = await tx.get(settingsRef);
+    const caisseSnap = await tx.get(caisseRef);
+    const productSnap = productRef ? await tx.get(productRef) : null;
+
+    if (productRef && (!productSnap || !productSnap.exists())) {
+      throw new Error("PRODUCT_MISSING");
+    }
+
+    // ── COMPUTE ──
+    const settingsData = settingsSnap.exists() ? settingsSnap.data() : {};
+    const caisseData = caisseSnap.exists() ? caisseSnap.data() : {};
+    const initialValue =
+      caisseData.initialValue != null
+        ? Number(caisseData.initialValue)
+        : Number(settingsData.caisseInitial) || 0;
+    const currentBalance =
+      caisseData.balance != null ? Number(caisseData.balance) : initialValue;
+    const newBalance = currentBalance - caisseDeduction;
+
+    // ── WRITES ──
+    // 1. Product stock (no caisse effect for product cost)
+    if (productRef && productSnap && productSnap.exists()) {
+      const currentQty = Number(productSnap.data().quantite) || 0;
+      tx.update(productRef, {
+        quantite: currentQty - qty,
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    // 2. Caisse + depense (only when there is an actual cash outflow)
+    if (caisseDeduction > 0) {
+      tx.set(
+        caisseRef,
+        {
+          balance: newBalance,
+          initialValue,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+
+      tx.set(caisseTxRef, {
+        date: serverTimestamp(),
+        type: "out",
+        amount: caisseDeduction,
+        reasonKey: "caisse.reasons.otherExpense",
+        reasonParams: { reason: reason.trim() },
+        source: "other_expense",
+        refId: reportRef.id,
+        balanceAfter: newBalance,
+        createdBy,
+      });
+
+      if (depenseRef) {
+        tx.set(depenseRef, {
+          date: serverTimestamp(),
+          reasonKey: "depenses.reasons.otherExpense",
+          reasonParams: { reason: reason.trim() },
+          amount: caisseDeduction,
+          source: "other_expense",
+          refId: reportRef.id,
+          createdBy,
+        });
+      }
+    }
+
+    // 3. Report document
+    tx.set(reportRef, {
+      type: "other_expense",
+      refId: reportRef.id,
+      reason: reason.trim(),
+      description: (description || "").trim(),
+      productId: productId || null,
+      productName: productName || null,
+      quantity: productId ? qty : null,
+      amount: amt,
+      otherAmount: otherAmt,
+      total,
+      date: serverTimestamp(),
+      createdBy,
+    });
+  });
+}
+
+// ==========================================================
+// DELETE OTHER EXPENSE (reverses stock + caisse + depense)
+// ==========================================================
+export async function deleteOtherExpense({ reportId }) {
+  if (!reportId) throw new Error("MISSING_REPORT");
+
+  const reportRef = doc(db, "reports", reportId);
+  const reportSnap = await getDoc(reportRef);
+  if (!reportSnap.exists()) throw new Error("REPORT_NOT_FOUND");
+  const report = reportSnap.data();
+  if (report.type !== "other_expense") throw new Error("NOT_OTHER_EXPENSE");
+
+  // Find linked caisseTx + depense (queries must run outside the transaction)
+  const [caisseTxSnap, depenseSnap] = await Promise.all([
+    getDocs(
+      query(
+        collection(db, "caisseTransactions"),
+        where("refId", "==", reportId),
+        where("source", "==", "other_expense")
+      )
+    ),
+    getDocs(
+      query(
+        collection(db, "depenses"),
+        where("refId", "==", reportId),
+        where("source", "==", "other_expense")
+      )
+    ),
+  ]);
+
+  const caisseTxRefs = caisseTxSnap.docs.map((d) => d.ref);
+  const depenseRefs = depenseSnap.docs.map((d) => d.ref);
+
+  let caisseRefund = 0;
+  caisseTxSnap.docs.forEach((d) => {
+    if (d.data().type === "out") {
+      caisseRefund += Number(d.data().amount) || 0;
+    }
+  });
+
+  const caisseRef = doc(db, "caisse", "main");
+  const productRef = report.productId
+    ? doc(db, "products", report.productId)
+    : null;
+
+  await runTransaction(db, async (tx) => {
+    const caisseSnap = await tx.get(caisseRef);
+    const productSnap = productRef ? await tx.get(productRef) : null;
+
+    // Restore caisse
+    if (caisseRefund > 0) {
+      const caisseData = caisseSnap.exists() ? caisseSnap.data() : {};
+      const currentBalance = Number(caisseData.balance) || 0;
+      tx.set(
+        caisseRef,
+        {
+          ...caisseData,
+          balance: currentBalance + caisseRefund,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+    }
+
+    // Restore product stock
+    if (
+      productRef &&
+      productSnap &&
+      productSnap.exists() &&
+      report.quantity != null
+    ) {
+      const currentQty = Number(productSnap.data().quantite) || 0;
+      tx.update(productRef, {
+        quantite: currentQty + (Number(report.quantity) || 0),
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    // Delete linked docs + the report
+    caisseTxRefs.forEach((r) => tx.delete(r));
+    depenseRefs.forEach((r) => tx.delete(r));
+    tx.delete(reportRef);
+  });
+}
+
+// ==========================================================
+// UPDATE OTHER EXPENSE (reverse old effects, apply new ones)
+// ==========================================================
+export async function updateOtherExpense({
+  reportId,
+  reason,
+  description,
+  productId,
+  productName,
+  quantity,
+  amount,
+  otherAmount,
+  createdBy,
+}) {
+  if (!reportId) throw new Error("MISSING_REPORT");
+  if (!reason || !reason.trim()) throw new Error("REASON_REQUIRED");
+
+  const amt = Number(amount) || 0;
+  const otherAmt = Number(otherAmount) || 0;
+  const qty = productId ? Number(quantity) || 1 : 1;
+
+  if (amt < 0 || otherAmt < 0) throw new Error("INVALID_AMOUNT");
+  if (!productId && amt <= 0 && otherAmt <= 0) throw new Error("INVALID_AMOUNT");
+
+  const total = amt * (productId ? qty : 1) + otherAmt;
+
+  // New caisse deduction
+  let newCaisseDeduction = 0;
+  if (otherAmt > 0) newCaisseDeduction += otherAmt;
+  if (!productId && amt > 0) newCaisseDeduction += amt;
+
+  const reportRef = doc(db, "reports", reportId);
+  const caisseRef = doc(db, "caisse", "main");
+
+  // Load old report
+  const oldReportSnap = await getDoc(reportRef);
+  if (!oldReportSnap.exists()) throw new Error("REPORT_NOT_FOUND");
+  const oldReport = oldReportSnap.data();
+  if (oldReport.type !== "other_expense") throw new Error("NOT_OTHER_EXPENSE");
+
+  // Find old caisseTx + depense
+  const [oldCaisseTxSnap, oldDepenseSnap] = await Promise.all([
+    getDocs(
+      query(
+        collection(db, "caisseTransactions"),
+        where("refId", "==", reportId),
+        where("source", "==", "other_expense")
+      )
+    ),
+    getDocs(
+      query(
+        collection(db, "depenses"),
+        where("refId", "==", reportId),
+        where("source", "==", "other_expense")
+      )
+    ),
+  ]);
+
+  const oldCaisseTxRefs = oldCaisseTxSnap.docs.map((d) => d.ref);
+  const oldDepenseRefs = oldDepenseSnap.docs.map((d) => d.ref);
+
+  let oldCaisseDeduction = 0;
+  oldCaisseTxSnap.docs.forEach((d) => {
+    if (d.data().type === "out") {
+      oldCaisseDeduction += Number(d.data().amount) || 0;
+    }
+  });
+
+  // Prepare new linked docs (only when there's a deduction)
+  const newCaisseTxRef =
+    newCaisseDeduction > 0 ? doc(collection(db, "caisseTransactions")) : null;
+  const newDepenseRef =
+    newCaisseDeduction > 0 ? doc(collection(db, "depenses")) : null;
+
+  // Product refs involved (old and/or new)
+  const oldProductRef = oldReport.productId
+    ? doc(db, "products", oldReport.productId)
+    : null;
+  const newProductRef = productId ? doc(db, "products", productId) : null;
+
+  const uniqueProductRefs = [];
+  const seenPaths = new Set();
+  [oldProductRef, newProductRef].forEach((r) => {
+    if (r && !seenPaths.has(r.path)) {
+      seenPaths.add(r.path);
+      uniqueProductRefs.push(r);
+    }
+  });
+  const refByPath = new Map();
+  uniqueProductRefs.forEach((r) => refByPath.set(r.path, r));
+
+  await runTransaction(db, async (tx) => {
+    const caisseSnap = await tx.get(caisseRef);
+    const productSnaps = await Promise.all(
+      uniqueProductRefs.map((r) => tx.get(r))
+    );
+    const productSnapMap = new Map();
+    uniqueProductRefs.forEach((r, i) =>
+      productSnapMap.set(r.path, productSnaps[i])
+    );
+
+    const caisseData = caisseSnap.exists() ? caisseSnap.data() : {};
+    const currentBalance = Number(caisseData.balance) || 0;
+    const newBalance =
+      currentBalance + oldCaisseDeduction - newCaisseDeduction;
+
+    // Compute stock deltas per product path
+    // (positive = give back, negative = deduct)
+    const stockDeltas = new Map();
+
+    if (oldProductRef && oldReport.quantity != null) {
+      const snap = productSnapMap.get(oldProductRef.path);
+      if (snap?.exists()) {
+        stockDeltas.set(
+          oldProductRef.path,
+          (stockDeltas.get(oldProductRef.path) || 0) +
+            (Number(oldReport.quantity) || 0)
+        );
+      }
+    }
+
+    if (newProductRef) {
+      const snap = productSnapMap.get(newProductRef.path);
+      if (!snap?.exists()) throw new Error("PRODUCT_MISSING");
+      if (quantity != null) {
+        stockDeltas.set(
+          newProductRef.path,
+          (stockDeltas.get(newProductRef.path) || 0) -
+            (Number(quantity) || 0)
+        );
+      }
+    }
+
+    for (const [path, delta] of stockDeltas) {
+      if (Math.abs(delta) < 1e-9) continue;
+      const snap = productSnapMap.get(path);
+      const ref = refByPath.get(path);
+      const currentQty = Number(snap.data().quantite) || 0;
+      tx.update(ref, {
+        quantite: currentQty + delta,
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    // Delete old linked docs
+    oldCaisseTxRefs.forEach((r) => tx.delete(r));
+    oldDepenseRefs.forEach((r) => tx.delete(r));
+
+    // Apply new caisse + depense if needed
+    if (newCaisseDeduction > 0) {
+      tx.set(
+        caisseRef,
+        { ...caisseData, balance: newBalance, updatedAt: serverTimestamp() },
+        { merge: true }
+      );
+
+      tx.set(newCaisseTxRef, {
+        date: serverTimestamp(),
+        type: "out",
+        amount: newCaisseDeduction,
+        reasonKey: "caisse.reasons.otherExpense",
+        reasonParams: { reason: reason.trim() },
+        source: "other_expense",
+        refId: reportId,
+        balanceAfter: newBalance,
+        createdBy,
+      });
+
+      tx.set(newDepenseRef, {
+        date: serverTimestamp(),
+        reasonKey: "depenses.reasons.otherExpense",
+        reasonParams: { reason: reason.trim() },
+        amount: newCaisseDeduction,
+        source: "other_expense",
+        refId: reportId,
+        createdBy,
+      });
+    } else if (oldCaisseDeduction > 0) {
+      // Was deducted, now no deduction → update caisse only
+      tx.set(
+        caisseRef,
+        { ...caisseData, balance: newBalance, updatedAt: serverTimestamp() },
+        { merge: true }
+      );
+    }
+
+    // Update report doc
+    tx.update(reportRef, {
+      reason: reason.trim(),
+      description: (description || "").trim(),
+      productId: productId || null,
+      productName: productName || null,
+      quantity: productId ? qty : null,
+      amount: amt,
+      otherAmount: otherAmt,
+      total,
+    });
+  });
 }

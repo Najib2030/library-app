@@ -8,6 +8,7 @@ export default function POSCartLine({
   onDecrement,
   onOpenNumpad,
   onRemove,
+  onPriceClick,
 }) {
   const { t } = useTranslation();
   const lineTotal = line.prixVente * line.quantite;
@@ -24,7 +25,21 @@ export default function POSCartLine({
 
       <div className="pos-line-info">
         <span className="pos-line-name">{line.name}</span>
-        <span className="pos-line-price">@ {formatDH(line.prixVente)}</span>
+        <button
+          type="button"
+          className="pos-line-price-btn"
+          onClick={onPriceClick}
+          title={t("pos.tariff.change")}
+        >
+          @ {formatDH(line.prixVente)}
+          {line.tarifIndex === 0 ? (
+            <span className="pos-tarif-badge pos-tarif-badge-custom">
+              {t("pos.tariff.customBadge")}
+            </span>
+          ) : (
+            <span className="pos-tarif-badge">T{line.tarifIndex || 1}</span>
+          )}
+        </button>
       </div>
 
       <div className="pos-line-qty">

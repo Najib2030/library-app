@@ -1,57 +1,98 @@
 src/
 ├── components/
-│   ├── ExportButton.jsx
-│   ├── PayBillModal.jsx
-│   ├── BuyProductForm.jsx
-│   ├── ClientFormModal.jsx
-│   ├── Barcode.jsx
-│   ├── ImageUploader.jsx
-│   ├── ProductFormModal.jsx
 │   ├── AppLayout.jsx
+│   ├── Barcode.jsx
+│   ├── BuyProductForm.jsx
 │   ├── CategoryFormModal.jsx
 │   ├── ChangePasswordModal.jsx
+│   ├── ClientFormModal.jsx
 │   ├── ConfirmDialog.jsx
 │   ├── CreateRoleModal.jsx
 │   ├── CreateUserModal.jsx
+│   ├── DescriptionFormModal.jsx
 │   ├── EditUserRoleModal.jsx
+│   ├── ExportButton.jsx
 │   ├── FiltersBar.jsx
+│   ├── ImageUploader.jsx
+│   ├── InstallPrompt.jsx
 │   ├── Modal.jsx
+│   ├── OtherExpenseModal.jsx
+│   ├── PayBillModal.jsx
+│   ├── PlaceholderPage.jsx
+│   ├── pos/
+│   │   ├── POSBrowser.jsx
+│   │   ├── POSCartLine.jsx
+│   │   ├── POSCartPanel.jsx
+│   │   ├── POSClientPickerDrawer.jsx
+│   │   ├── POSConfirmModal.jsx
+│   │   ├── POSNumericPad.jsx
+│   │   ├── POSReceipt.jsx
+│   │   ├── POSTariffModal.jsx
+│   │   └── POSTopbar.jsx
+│   ├── ProductFormModal.jsx
+│   ├── ProductionModal.jsx
+│   ├── ReasonFormModal.jsx
 │   ├── RequireAuth.jsx
 │   ├── RequirePage.jsx
 │   ├── RoleMatrix.jsx
 │   ├── Sidebar.jsx
+│   ├── TagInput.jsx
+│   ├── ToastContainer.jsx
 │   └── Topbar.jsx
+│
 ├── contexts/
-├── firebase/config.js
+│   ├── AuthContext.jsx
+│   ├── LangContext.jsx
+│   └── ToastContext.jsx
+│
+├── firebase/
+│   └── config.js
+│
 ├── hooks/
-│   ├── useAlerts.js               ✨ NEW
-│   ├── useCaisse.js               (updated — enabled param)
+│   ├── useAlerts.js
+│   ├── useBarcodeScanner.js
+│   ├── useBills.js
+│   ├── useCaisse.js
 │   ├── useCaisseTransactions.js
-│   ├── useReports.js              (updated — enabled param)
-│   ├── useBills.js                (updated — enabled param)
-│   ├── useDepenses.js             (updated — enabled param)
-│   ├── useClients.js              (updated — enabled param)
-│   ├── useProducts.js             (updated — enabled param)
 │   ├── useCategories.js
-│   ├── useCollection.js           (updated — enabled param)
+│   ├── useClients.js
+│   ├── useCollection.js
+│   ├── useDepenses.js
 │   ├── useOnlineStatus.js
-│   └── usePermission.js
-├── locales/                       (+ dashboard.* + alertes.* complete)
+│   ├── usePermission.js
+│   ├── usePosCart.js
+│   ├── useProducts.js
+│   └── useReports.js
+│
+├── locales/
+│   ├── ar.json
+│   └── fr.json
+│
 ├── pages/
-│   ├── Dashboard.jsx              ✨ NEW
-│   ├── Alertes.jsx                ✨ NEW
-│   ├── Caisse.jsx
-│   ├── Reports.jsx
-│   ├── Depenses.jsx
+│   ├── Alertes.jsx
 │   ├── Buy.jsx
+│   ├── Caisse.jsx
 │   ├── Clients.jsx
+│   ├── Dashboard.jsx
+│   ├── Depenses.jsx
 │   ├── Login.jsx
 │   ├── POS.jsx
+│   ├── Reports.jsx
 │   ├── Settings.jsx
 │   ├── Storage.jsx
 │   └── Users.jsx
-├── utils/                         (unchanged from Step 12)
-├── App.jsx                        (updated — /dashboard, /alertes wired)
+│
+├── utils/
+│   ├── auth.js
+│   ├── caisse.js
+│   ├── counters.js
+│   ├── dates.js
+│   ├── imgbb.js
+│   ├── money.js
+│   ├── reasons.js
+│   └── roles.js
+│
+├── main.jsx
 ├── i18n.js
-├── index.css                      (+ dashboard + alertes styles)
-└── main.jsx
+├── index.css
+└── App.jsx

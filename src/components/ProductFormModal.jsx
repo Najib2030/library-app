@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MdAdd, MdDelete } from "react-icons/md";
 import Modal from "./Modal.jsx";
 import ImageUploader from "./ImageUploader.jsx";
 import Barcode from "./Barcode.jsx";
+import TagInput from "./TagInput.jsx";
 import {
   db,
   collection,
@@ -14,7 +16,7 @@ import {
 import { nextId } from "../utils/counters.js";
 
 export default function ProductFormModal({
-  product,            // null → create; object → edit
+  product,
   allProducts,
   categories,
   canSeePrixAchat,
@@ -24,15 +26,21 @@ export default function ProductFormModal({
   const { t } = useTranslation();
   const isEdit = !!product;
 
+  // Locked to the existing product's type on edit; defaults to "finished" on create.
+  const [productType, setProductType] = useState(product?.type || "finished");
+
   const [form, setForm] = useState({
     code: product?.code || "",
+    reference: product?.reference || "",
     name: product?.name || "",
     prixAchat: product?.prixAchat != null ? String(product.prixAchat) : "",
     prixVente: product?.prixVente != null ? String(product.prixVente) : "",
+    additionalTarifs: product?.additionalTarifs || [],
     quantite: product?.quantite != null ? String(product.quantite) : "",
     quantiteAlerte:
       product?.quantiteAlerte != null ? String(product.quantiteAlerte) : "",
     categorie: product?.categorie || "",
+    description: product?.description || [],
     image: product?.image || "",
   });
 
@@ -54,13 +62,75 @@ export default function ProductFormModal({
     return names;
   }, [categories, form.categorie]);
 
+  const handleAddTarif = () => {
+    setForm((f) => ({ ...f, additionalTarifs: [...f.additionalTarifs, ""] }));
+  };
+
+  const handleUpdateTarif = (index, value) => {
+    setForm((f) => {
+      const arr = [...f.additionalTarifs];
+      arr[index] = value;
+      return { ...f, additionalTarifs: arr };
+    });
+  };
+
+  const handleRemoveTarif = (index) => {
+    setForm((f) => {
+      const arr = [...f.additionalTarifs];
+      arr.splice(index, 1);
+      return { ...f, additionalTarifs: arr };
+    });
+  };
+
   const validate = () => {
     if (!form.code.trim()) return t("storage.errors.required");
     if (!form.name.trim()) return t("storage.errors.required");
 
-    if (form.prixVente === "" || Number.isNaN(Number(form.prixVente)))
-      return t("storage.errors.invalidNumber");
-    if (Number(form.prixVente) < 0) return t("storage.errors.invalidNumber");
+    const codeLower = form.code.trim().toLowerCase();
+    const refLower = form.reference ? form.reference.trim().toLowerCase() : "";
+    const duplicate = allProducts.find(
+      (p) =>
+        p.id !== product?.id &&
+        (p.code || "").toLowerCase() === codeLower &&
+        (p.reference || "").toLowerCase() === refLower
+    );
+    if (duplicate) return t("storage.errors.duplicateCodeRef");
+
+    const prixAchatNum = form.prixAchat === "" ? null : Number(form.prixAchat);
+    if (prixAchatNum !== null && Number.isNaN(prixAchatNum)) return t("storage.errors.invalidNumber");
+    if (prixAchatNum !== null && prixAchatNum < 0) return t("storage.errors.invalidNumber");
+
+    if (productType === "finished") {
+      if (form.prixVente === "" || Number.isNaN(Number(form.prixVente)))
+        return t("storage.errors.invalidNumber");
+      if (Number(form.prixVente) < 0) return t("storage.errors.invalidNumber");
+
+      if (form.additionalTarifs.length > 0 && prixAchatNum === null) {
+        return t("storage.errors.prixAchatRequiredForTarifs");
+      }
+
+      if (prixAchatNum !== null) {
+        if (Number(form.prixVente) < prixAchatNum) {
+          return t("storage.errors.tarifLessThanAchat");
+        }
+      }
+
+      let prevTarif = Number(form.prixVente);
+      for (let i = 0; i < form.additionalTarifs.length; i++) {
+        const val = form.additionalTarifs[i];
+        if (val === "" || Number.isNaN(Number(val)) || Number(val) < 0) {
+          return t("storage.errors.invalidNumber");
+        }
+        const num = Number(val);
+        if (prixAchatNum !== null && num < prixAchatNum) {
+          return t("storage.errors.tarifLessThanAchat");
+        }
+        if (num >= prevTarif) {
+          return t("storage.errors.tarifNotDescending");
+        }
+        prevTarif = num;
+      }
+    }
 
     if (form.quantite === "" || Number.isNaN(Number(form.quantite)))
       return t("storage.errors.invalidNumber");
@@ -75,23 +145,10 @@ export default function ProductFormModal({
     )
       return t("storage.errors.invalidNumber");
 
-    if (form.prixAchat !== "" && Number.isNaN(Number(form.prixAchat)))
-      return t("storage.errors.invalidNumber");
-    if (form.prixAchat !== "" && Number(form.prixAchat) < 0)
-      return t("storage.errors.invalidNumber");
-
     if (categoryMode === "select" && !form.categorie)
       return t("storage.errors.required");
     if (categoryMode === "other" && !newCategoryName.trim())
       return t("storage.errors.newCategoryRequired");
-
-    const codeLower = form.code.trim().toLowerCase();
-    const duplicate = allProducts.find(
-      (p) =>
-        p.id !== product?.id &&
-        (p.code || "").toLowerCase() === codeLower
-    );
-    if (duplicate) return t("storage.errors.duplicateCode");
 
     return null;
   };
@@ -107,12 +164,12 @@ export default function ProductFormModal({
     setSaving(true);
     try {
       const codeTrimmed = form.code.trim();
+      const refTrimmed = form.reference ? form.reference.trim() : "";
       const categorieName =
         categoryMode === "other"
           ? newCategoryName.trim()
           : form.categorie.trim();
 
-      // Create category doc if the user entered a brand-new one
       if (categoryMode === "other") {
         const exists = categories.some(
           (c) => (c.name || "").toLowerCase() === categorieName.toLowerCase()
@@ -126,14 +183,18 @@ export default function ProductFormModal({
       }
 
       const data = {
+        type: productType, // Locked on edit; chosen at creation
         code: codeTrimmed,
-        barcode: codeTrimmed,
+        reference: refTrimmed,
+        barcode: codeTrimmed + (refTrimmed ? `-${refTrimmed}` : ""),
         name: form.name.trim(),
         prixAchat: form.prixAchat === "" ? null : Number(form.prixAchat),
-        prixVente: Number(form.prixVente),
+        prixVente: productType === "finished" ? Number(form.prixVente) : 0,
+        additionalTarifs: productType === "finished" ? form.additionalTarifs.map(Number) : [],
         quantite: Math.trunc(Number(form.quantite)),
         quantiteAlerte: Math.trunc(Number(form.quantiteAlerte)),
         categorie: categorieName,
+        description: form.description,
         image: form.image || "",
         updatedAt: serverTimestamp(),
       };
@@ -182,14 +243,44 @@ export default function ProductFormModal({
   return (
     <Modal
       open
-      title={
-        isEdit ? t("storage.editTitle") : t("storage.addTitle")
-      }
+      title={isEdit ? t("storage.editTitle") : t("storage.addTitle")}
       onClose={saving ? () => {} : onClose}
       footer={footer}
       size="lg"
     >
       <div className="form-grid">
+        
+        {/* Type selector — shown ONLY on creation (locked on edit) */}
+        {!isEdit && (
+          <div className="form-group form-grid-full">
+            <label className="form-label">{t("storage.fields.type")}</label>
+            <div className="debt-radio">
+              <label className="radio">
+                <input
+                  type="radio"
+                  name="ptype"
+                  value="finished"
+                  checked={productType === "finished"}
+                  onChange={() => setProductType("finished")}
+                  disabled={saving}
+                />
+                <span>{t("storage.types.finished")}</span>
+              </label>
+              <label className="radio">
+                <input
+                  type="radio"
+                  name="ptype"
+                  value="raw"
+                  checked={productType === "raw"}
+                  onChange={() => setProductType("raw")}
+                  disabled={saving}
+                />
+                <span>{t("storage.types.raw")}</span>
+              </label>
+            </div>
+          </div>
+        )}
+
         <div className="form-group">
           <label className="form-label" htmlFor="p-code">
             {t("storage.fields.code")}
@@ -203,6 +294,20 @@ export default function ProductFormModal({
             onChange={(e) => setField("code", e.target.value)}
             disabled={saving}
             autoFocus
+          />
+        </div>
+
+        <div className="form-group">
+          <label className="form-label" htmlFor="p-reference">
+            {t("storage.fields.reference")}
+          </label>
+          <input
+            id="p-reference"
+            className="input"
+            type="text"
+            value={form.reference}
+            onChange={(e) => setField("reference", e.target.value)}
+            disabled={saving}
           />
         </div>
 
@@ -239,22 +344,66 @@ export default function ProductFormModal({
           </div>
         )}
 
-        <div className="form-group">
-          <label className="form-label" htmlFor="p-prix-vente">
-            {t("storage.fields.prixVente")}
-            <span className="required">*</span>
-          </label>
-          <input
-            id="p-prix-vente"
-            className="input"
-            type="number"
-            min="0"
-            step="0.01"
-            value={form.prixVente}
-            onChange={(e) => setField("prixVente", e.target.value)}
-            disabled={saving}
-          />
-        </div>
+        {/* Hide Sale Price and Tariffs for Raw Materials */}
+        {productType === "finished" && (
+          <>
+            <div className="form-group">
+              <label className="form-label" htmlFor="p-prix-vente">
+                {t("storage.fields.prixVente")} (Tarif 1)
+                <span className="required">*</span>
+              </label>
+              <input
+                id="p-prix-vente"
+                className="input"
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.prixVente}
+                onChange={(e) => setField("prixVente", e.target.value)}
+                disabled={saving}
+              />
+            </div>
+
+            <div className="form-group" style={{ display: 'flex', alignItems: 'flex-end', paddingBottom: 'var(--space-1)' }}>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={handleAddTarif}
+                disabled={saving || !form.prixAchat}
+                style={{ width: '100%' }}
+              >
+                <MdAdd size={18} />
+                {t("storage.fields.addTarif")}
+              </button>
+            </div>
+
+            {form.additionalTarifs.map((tarif, index) => (
+              <div key={index} className="form-group">
+                <label className="form-label">Tarif {index + 2}</label>
+                <div className="flex gap-2">
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    className="input"
+                    value={tarif}
+                    onChange={(e) => handleUpdateTarif(index, e.target.value)}
+                    disabled={saving}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-ghost text-danger"
+                    onClick={() => handleRemoveTarif(index)}
+                    disabled={saving}
+                    style={{ padding: '0 12px', height: 'var(--input-height)' }}
+                  >
+                    <MdDelete size={20} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </>
+        )}
 
         <div className="form-group">
           <label className="form-label" htmlFor="p-qty">
@@ -333,6 +482,15 @@ export default function ProductFormModal({
         </div>
 
         <div className="form-group form-grid-full">
+          <label className="form-label">{t("storage.fields.description")}</label>
+          <TagInput
+            value={form.description}
+            onChange={(tags) => setField("description", tags)}
+            placeholder={t("storage.fields.descriptionPlaceholder")}
+          />
+        </div>
+
+        <div className="form-group form-grid-full">
           <label className="form-label">{t("storage.fields.image")}</label>
           <ImageUploader
             value={form.image}
@@ -345,7 +503,7 @@ export default function ProductFormModal({
           <div className="form-group form-grid-full">
             <label className="form-label">{t("storage.fields.barcode")}</label>
             <div className="barcode-wrap">
-              <Barcode value={form.code} />
+              <Barcode value={form.code + (form.reference ? `-${form.reference}` : "")} />
             </div>
           </div>
         )}

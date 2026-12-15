@@ -132,14 +132,19 @@
     "addTitle": "Ajouter un nouveau produit",
     "editTitle": "Modifier le produit",
     "deleteTitle": "Supprimer le produit",
+    "deleteWarning": "« {{name}} » sera définitivement supprimé. Continuer ?",
     "created": "Produit créé avec succès",
     "updated": "Produit mis à jour",
     "deleted": "Produit supprimé",
-    "deleteWarning": "« {{name}} » sera définitivement supprimé. Continuer ?",
+    "types": {
+      "finished": "Produits finis",
+      "raw": "Matières premières"
+    },
     "columns": {
       "seq": "#",
       "image": "Image",
       "code": "Code",
+      "reference": "Référence",
       "name": "Nom",
       "categorie": "Catégorie",
       "prixAchat": "Prix d'achat",
@@ -148,22 +153,27 @@
       "quantiteAlerte": "Seuil d'alerte"
     },
     "fields": {
+      "type": "Type",
       "code": "Code",
+      "reference": "Référence",
       "name": "Nom du produit",
       "prixAchat": "Prix d'achat",
       "prixVente": "Prix de vente",
+      "addTarif": "Ajouter un tarif",
       "quantite": "Quantité",
       "quantiteAlerte": "Quantité d'alerte",
       "categorie": "Catégorie",
       "other": "Autre",
       "image": "Image",
       "barcode": "Code-barres",
+      "description": "Description",
+      "descriptionPlaceholder": "Tapez et appuyez sur Entrée...",
       "selectCategory": "Choisir une catégorie",
       "newCategoryName": "Nom de la nouvelle catégorie",
       "newCategoryPlaceholder": "ex : Bijoux"
     },
     "filters": {
-      "search": "Rechercher par code ou nom",
+      "search": "Rechercher par code, référence ou nom",
       "categorie": "Catégorie",
       "minQty": "Quantité min",
       "maxQty": "Quantité max",
@@ -174,7 +184,11 @@
     "errors": {
       "required": "Veuillez remplir les champs obligatoires",
       "duplicateCode": "Ce code est déjà utilisé",
+      "duplicateCodeRef": "Un produit avec ce code et cette référence existe déjà",
       "invalidNumber": "Veuillez saisir un nombre valide",
+      "tarifLessThanAchat": "Le tarif doit être supérieur ou égal au prix d'achat",
+      "tarifNotDescending": "Le tarif doit être inférieur au tarif précédent",
+      "prixAchatRequiredForTarifs": "Le prix d'achat est requis pour ajouter des tarifs",
       "newCategoryRequired": "Veuillez saisir le nom de la nouvelle catégorie",
       "generic": "Une erreur est survenue. Réessayez"
     },
@@ -186,6 +200,25 @@
         "tooLarge": "Image trop volumineuse (5 Mo maximum)",
         "uploadFailed": "Échec de l'upload. Réessayez"
       }
+    }
+  },
+  "production": {
+    "title": "Créer un nouveau produit à partir de matières premières",
+    "produceButton": "Produire un produit",
+    "materialsTitle": "Matières utilisées",
+    "addMaterial": "Ajouter une matière",
+    "noMaterials": "Aucune matière ajoutée",
+    "selectMaterialPlaceholder": "Choisir une matière...",
+    "success": "Produit créé et matières déduites avec succès",
+    "editTitle": "Modifier le produit fabriqué",
+    "updated": "Produit fabriqué mis à jour",
+    "errors": {
+      "emptyBom": "Ajoutez au moins une matière",
+      "insufficientStockItem": "Stock insuffisant pour « {{name}} » : requis {{needed}}, disponible {{available}}",
+      "materialMissing": "Une des matières premières n'existe plus",
+      "selectMaterial": "Veuillez choisir la matière",
+      "invalidQty": "Veuillez saisir une quantité valide",
+      "insufficientStock": "Stock insuffisant pour l'une des matières"
     }
   },
   "clients": {
@@ -218,6 +251,8 @@
       "ilMeDois": "Il me doit",
       "debtType": "Type de dette",
       "noDebt": "Aucune dette",
+      "tariff": "Numéro de tarif",
+      "tariffHint": "Le tarif par défaut appliqué à ce client dans le POS",
       "amount": "Montant (DH)"
     },
     "filters": {
@@ -236,6 +271,7 @@
       "buyMessage": "La dette de « {{name}} » ({{amount}}) sera réinitialisée, déduite de la caisse et enregistrée comme dépense. Continuer ?"
     },
     "errors": {
+      "invalidTariff": "Le numéro de tarif doit être au moins 1",
       "required": "Veuillez remplir les champs obligatoires",
       "invalidAmount": "Veuillez saisir un montant valide",
       "debtChanged": "La dette a été mise à jour par un autre utilisateur. Actualisez et réessayez",
@@ -264,6 +300,7 @@
       "product": "Produit",
       "other": "Nouveau produit (Autre…)",
       "code": "Code",
+      "reference": "Référence",
       "name": "Nom",
       "prixAchat": "Prix d'achat",
       "prixVente": "Prix de vente",
@@ -318,6 +355,14 @@
       "search": "Rechercher un client",
       "balance": "Solde",
       "clear": "Retirer le client"
+    },
+    "tariff": {
+      "title": "Choisir un tarif",
+      "label": "Tarif {{num}}",
+      "change": "Changer le tarif",
+      "customLabel": "Prix personnalisé",
+      "apply": "Appliquer",
+      "customBadge": "Perso"
     },
     "search": {
       "placeholder": "Rechercher par nom ou code…",
@@ -406,7 +451,8 @@
       "clientBuy": "Paiement à {{clientName}}",
       "bill": "Facture d'achat n° {{billSeq}}",
       "billPayment": "Paiement facture n° {{billSeq}}",
-      "posSale": "Vente POS n° {{seq}}"
+      "posSale": "Vente POS n° {{seq}}",
+      "otherExpense": "Autre dépense : {{reason}}"
     },
     "columns": {
       "date": "Date",
@@ -428,7 +474,21 @@
     "tabs": {
       "clients": "Rapports clients",
       "bills": "Rapports factures",
-      "pos": "Ventes POS"
+      "pos": "Ventes POS",
+      "other": "Autres dépenses"
+    },
+    "otherTab": {
+      "total": "Total autres dépenses",
+      "detailsTitle": "Détails de la dépense",
+      "columns": {
+        "date": "Date",
+        "reason": "Motif",
+        "description": "Description",
+        "total": "Total"
+      },
+      "filters": {
+        "search": "Rechercher par motif ou description"
+      }
     },
     "summary": {
       "totalIn": "Total entrées",
@@ -494,11 +554,42 @@
       }
     }
   },
+  "otherExpense": {
+    "title": "Ajouter une autre dépense",
+    "editTitle": "Modifier la dépense",
+    "addButton": "Autre dépense",
+    "success": "Dépense enregistrée",
+    "updated": "Dépense mise à jour",
+    "deleted": "Dépense supprimée",
+    "deleteTitle": "Supprimer la dépense",
+    "deleteWarning": "La dépense \"{{reason}}\" sera supprimée et ses effets annulés sur le stock et la caisse. Voulez-vous continuer ?",
+    "fields": {
+      "reason": "Motif",
+      "reasonPlaceholder": "Tapez et appuyez sur Entrée pour ajouter un motif...",
+      "description": "Description",
+      "barcode": "Code produit",
+      "barcodePlaceholder": "Scannez le code-barres...",
+      "product": "Produit",
+      "productPlaceholder": "Rechercher un produit...",
+      "amount": "Montant",
+      "quantity": "Quantité",
+      "otherAmount": "Autre montant",
+      "total": "Total"
+    },
+    "errors": {
+      "reasonRequired": "Veuillez saisir le motif",
+      "productMissing": "Le produit sélectionné n'existe plus",
+      "amountRequired": "Veuillez saisir un montant ou un autre montant",
+      "invalidAmount": "Veuillez saisir un montant valide",
+      "generic": "Une erreur s'est produite. Veuillez réessayer"
+    }
+  },
   "depenses": {
     "title": "Dépenses",
     "total": "Total des dépenses",
     "source": {
       "clientBuy": "Achat client",
+      "other_expense": "Autre dépense",
       "bill": "Facture d'achat",
       "billPayment": "Paiement de facture",
       "client_has_buyed": "Paiement d'un client",
@@ -509,6 +600,7 @@
     "reasons": {
       "clientBuy": "Paiement au client {{clientName}}",
       "bill": "Facture d'achat n° {{billSeq}}",
+      "otherExpense": "Autre dépense : {{reason}}",
       "billPayment": "Paiement facture n° {{billSeq}}"
     },
     "columns": {
@@ -602,6 +694,48 @@
       "errors": {
         "invalid": "Veuillez saisir un nombre valide supérieur ou égal à zéro",
         "generic": "Une erreur est survenue. Réessayez"
+      }
+    },
+    "tabs": {
+      "general": "Général",
+      "categories": "Catégories",
+      "descriptions": "Descriptions",
+      "reasons": "Motifs"
+    },
+    "descriptions": {
+      "title": "Gestion des descriptions",
+      "add": "Ajouter une description",
+      "name": "Description",
+      "namePlaceholder": "Ex: Nouveau",
+      "addTitle": "Ajouter une nouvelle description",
+      "editTitle": "Modifier la description",
+      "empty": "Aucune description pour le moment",
+      "deleteTitle": "Supprimer la description",
+      "created": "Description ajoutée",
+      "updated": "Description mise à jour",
+      "deleted": "Description supprimée",
+      "deleteWarning": "La description \"{{name}}\" sera supprimée. Les produits associés ne seront pas affectés. Voulez-vous continuer ?",
+      "errors": {
+        "duplicate": "Cette description existe déjà",
+        "generic": "Une erreur s'est produite. Veuillez réessayer"
+      }
+    },
+    "reasons": {
+      "title": "Gestion des motifs",
+      "add": "Ajouter un motif",
+      "name": "Motif",
+      "namePlaceholder": "Ex: Loyer",
+      "addTitle": "Ajouter un nouveau motif",
+      "editTitle": "Modifier le motif",
+      "empty": "Aucun motif pour le moment",
+      "deleteTitle": "Supprimer le motif",
+      "created": "Motif ajouté",
+      "updated": "Motif mis à jour",
+      "deleted": "Motif supprimé",
+      "deleteWarning": "Le motif \"{{name}}\" sera supprimé. Les rapports existants conservent leur motif. Voulez-vous continuer ?",
+      "errors": {
+        "duplicate": "Ce motif existe déjà",
+        "generic": "Une erreur s'est produite. Veuillez réessayer"
       }
     }
   },

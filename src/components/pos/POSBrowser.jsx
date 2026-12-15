@@ -14,6 +14,7 @@ export default function POSBrowser({
   onCategoryChange,
   onViewChange,
   onAddProduct,
+  onOpenOtherExpense,
 }) {
   const { t } = useTranslation();
 
@@ -74,6 +75,17 @@ export default function POSBrowser({
             onKeyDown={handleKeyDown}
           />
         </div>
+
+        {onOpenOtherExpense && (
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={onOpenOtherExpense}
+            title={t("otherExpense.addButton")}
+          >
+            + {t("otherExpense.addButton")}
+          </button>
+        )}
 
         <div className="pos-view-toggle">
           <button
@@ -146,9 +158,7 @@ export default function POSBrowser({
                       {t("pos.line.stock", { qty: stock })}
                     </span>
                     {inCart > 0 && (
-                      <span className="pos-tile-incart">
-                        +{inCart}
-                      </span>
+                      <span className="pos-tile-incart">+{inCart}</span>
                     )}
                   </span>
                 </button>

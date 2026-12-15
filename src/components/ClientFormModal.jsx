@@ -42,6 +42,7 @@ export default function ClientFormModal({
     phone: client?.phone || "",
     ice: client?.ice || "",
     address: client?.address || "",
+    tariff: client?.tariff != null ? String(client.tariff) : "1",
   });
   const [direction, setDirection] = useState(initialDirection);
   const [amount, setAmount] = useState(initialAmount);
@@ -62,6 +63,12 @@ export default function ClientFormModal({
         return t("clients.errors.invalidAmount");
       }
     }
+
+    const tNum = Number(form.tariff);
+    if (form.tariff === "" || Number.isNaN(tNum) || !Number.isInteger(tNum) || tNum < 1) {
+      return t("clients.errors.invalidTariff");
+    }
+
     return null;
   };
 
@@ -83,6 +90,7 @@ export default function ClientFormModal({
         phone: form.phone.trim(),
         ice: showIce ? form.ice.trim() : client?.ice || "",
         address: form.address.trim(),
+        tariff: Number(form.tariff) || 1,
         jeLuiDois: direction === "jeLuiDois" ? debtValue : 0,
         ilMeDois: direction === "ilMeDois" ? debtValue : 0,
         updatedAt: serverTimestamp(),
@@ -185,6 +193,24 @@ export default function ClientFormModal({
             />
           </div>
         )}
+
+        <div className="form-group">
+          <label className="form-label" htmlFor="c-tariff">
+            {t("clients.fields.tariff")}
+            <span className="required">*</span>
+          </label>
+          <input
+            id="c-tariff"
+            className="input"
+            type="number"
+            min="1"
+            step="1"
+            value={form.tariff}
+            onChange={(e) => setField("tariff", e.target.value)}
+            disabled={saving}
+          />
+          <span className="form-hint">{t("clients.fields.tariffHint")}</span>
+        </div>
 
         <div className="form-group form-grid-full">
           <label className="form-label" htmlFor="c-address">

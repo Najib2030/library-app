@@ -74,14 +74,19 @@
     "addTitle": "إضافة منتج جديد",
     "editTitle": "تعديل المنتج",
     "deleteTitle": "حذف المنتج",
+    "deleteWarning": "سيتم حذف \"{{name}}\" نهائياً. هل تريد المتابعة؟",
     "created": "تم إنشاء المنتج بنجاح",
     "updated": "تم تحديث المنتج بنجاح",
     "deleted": "تم حذف المنتج",
-    "deleteWarning": "سيتم حذف \"{{name}}\" نهائياً. هل تريد المتابعة؟",
+    "types": {
+      "finished": "المنتجات الجاهزة",
+      "raw": "المواد الأولية"
+    },
     "columns": {
       "seq": "#",
       "image": "الصورة",
       "code": "الرمز",
+      "reference": "المرجع",
       "name": "الاسم",
       "categorie": "الفئة",
       "prixAchat": "سعر الشراء",
@@ -90,22 +95,27 @@
       "quantiteAlerte": "حد التنبيه"
     },
     "fields": {
+      "type": "النوع",
       "code": "الرمز",
+      "reference": "المرجع",
       "name": "اسم المنتج",
       "prixAchat": "سعر الشراء",
       "prixVente": "سعر البيع",
+      "addTarif": "إضافة سعر",
       "quantite": "الكمية",
       "quantiteAlerte": "كمية التنبيه",
       "categorie": "الفئة",
       "other": "أخرى",
       "image": "الصورة",
       "barcode": "الباركود",
+      "description": "الوصف",
+      "descriptionPlaceholder": "اكتب واضغط Enter لإضافة وصف...",
       "selectCategory": "اختر فئة",
       "newCategoryName": "اسم الفئة الجديدة",
       "newCategoryPlaceholder": "مثال: مجوهرات"
     },
     "filters": {
-      "search": "بحث بالرمز أو الاسم",
+      "search": "بحث بالرمز، المرجع أو الاسم",
       "categorie": "الفئة",
       "minQty": "الكمية من",
       "maxQty": "الكمية إلى",
@@ -116,7 +126,11 @@
     "errors": {
       "required": "يرجى تعبئة الحقول المطلوبة",
       "duplicateCode": "الرمز مستخدم بالفعل",
+      "duplicateCodeRef": "يوجد منتج بهذا الرمز والمرجع بالفعل",
       "invalidNumber": "يجب إدخال رقم صحيح",
+      "tarifLessThanAchat": "يجب أن يكون السعر أكبر من أو يساوي سعر الشراء",
+      "tarifNotDescending": "يجب أن يكون السعر أقل من السعر السابق",
+      "prixAchatRequiredForTarifs": "سعر الشراء مطلوب لإضافة أسعار إضافية",
       "newCategoryRequired": "يرجى كتابة اسم الفئة الجديدة",
       "generic": "حدث خطأ. يرجى المحاولة مرة أخرى"
     },
@@ -128,6 +142,25 @@
         "tooLarge": "حجم الصورة كبير جداً (الحد الأقصى 5 ميغابايت)",
         "uploadFailed": "فشل رفع الصورة. حاول مرة أخرى"
       }
+    }
+  },
+  "production": {
+    "title": "إنشاء منتج جديد من المواد الأولية",
+    "produceButton": "تصنيع منتج",
+    "materialsTitle": "المواد المستخدمة",
+    "addMaterial": "إضافة مادة",
+    "noMaterials": "لم تتم إضافة أي مواد بعد",
+    "selectMaterialPlaceholder": "اختر المادة...",
+    "success": "تم إنشاء المنتج وخصم المواد بنجاح",
+    "editTitle": "تعديل منتج مصنع",
+    "updated": "تم تحديث المنتج المصنع بنجاح",
+    "errors": {
+      "emptyBom": "يجب إضافة مادة واحدة على الأقل",
+      "selectMaterial": "يرجى اختيار المادة",
+      "invalidQty": "يجب إدخال كمية صحيحة",
+      "insufficientStockItem": "المخزون غير كافٍ للمادة \"{{name}}\": مطلوب {{needed}}، متوفر {{available}}",
+      "materialMissing": "إحدى المواد الأولية لم تعد موجودة",
+      "insufficientStock": "الكمية المطلوبة من إحدى المواد غير متوفرة في المخزن"
     }
   },
   "clients": {
@@ -160,7 +193,9 @@
       "ilMeDois": "لي عنده",
       "debtType": "نوع الدين",
       "noDebt": "لا يوجد دين",
-      "amount": "المبلغ (DH)"
+      "amount": "المبلغ (DH)",
+      "tariff": "رقم التسعيرة",
+      "tariffHint": "التسعيرة الافتراضية التي ستطبق على هذا العميل في نقطة البيع"
     },
     "filters": {
       "search": "بحث بالاسم أو الهاتف",
@@ -178,6 +213,7 @@
       "buyMessage": "سيتم تصفير دين العميل \"{{name}}\" بمبلغ {{amount}} وخصمه من الصندوق وتسجيله كمصروف. هل تريد المتابعة؟"
     },
     "errors": {
+      "invalidTariff": "يجب أن يكون رقم التسعيرة 1 على الأقل",
       "required": "يرجى تعبئة الحقول المطلوبة",
       "invalidAmount": "يرجى إدخال مبلغ صحيح",
       "debtChanged": "تم تحديث الدين من قبل مستخدم آخر. يرجى التحديث والمحاولة مجدداً",
@@ -206,6 +242,7 @@
       "product": "المنتج",
       "other": "منتج جديد (أخرى...)",
       "code": "الرمز",
+      "reference": "المرجع",
       "name": "الاسم",
       "prixAchat": "سعر الشراء",
       "prixVente": "سعر البيع",
@@ -260,6 +297,14 @@
       "search": "بحث عن عميل",
       "balance": "الرصيد",
       "clear": "إزالة العميل"
+    },
+    "tariff": {
+      "title": "اختيار التسعيرة",
+      "label": "التسعيرة {{num}}",
+      "change": "تغيير التسعيرة",
+      "customLabel": "سعر مخصص",
+      "apply": "تطبيق",
+      "customBadge": "مخصص"
     },
     "search": {
       "placeholder": "بحث بالاسم أو الرمز…",
@@ -348,7 +393,8 @@
       "clientBuy": "دفع لـ {{clientName}}",
       "bill": "فاتورة شراء رقم {{billSeq}}",
       "billPayment": "دفعة فاتورة رقم {{billSeq}}",
-      "posSale": "بيع POS رقم {{seq}}"
+      "posSale": "بيع POS رقم {{seq}}",
+      "otherExpense": "مصروف آخر: {{reason}}"
     },
     "columns": {
       "date": "التاريخ",
@@ -370,7 +416,21 @@
     "tabs": {
       "clients": "تقارير العملاء",
       "bills": "تقارير الفواتير",
-      "pos": "مبيعات POS"
+      "pos": "مبيعات POS",
+      "other": "مصروفات أخرى"
+    },
+    "otherTab": {
+      "total": "إجمالي المصروفات الأخرى",
+      "detailsTitle": "تفاصيل المصروف",
+      "columns": {
+        "date": "التاريخ",
+        "reason": "السبب",
+        "description": "الوصف",
+        "total": "الإجمالي"
+      },
+      "filters": {
+        "search": "بحث بالسبب أو الوصف"
+      }
     },
     "summary": {
       "totalIn": "إجمالي الإيداعات",
@@ -436,6 +496,36 @@
       }
     }
   },
+  "otherExpense": {
+    "title": "إضافة مصروف آخر",
+    "editTitle": "تعديل المصروف",
+    "addButton": "مصروف آخر",
+    "success": "تم تسجيل المصروف",
+    "updated": "تم تحديث المصروف",
+    "deleted": "تم حذف المصروف",
+    "deleteTitle": "حذف المصروف",
+    "deleteWarning": "سيتم حذف المصروف \"{{reason}}\" وعكس آثاره على المخزون والصندوق. هل تريد المتابعة؟",
+    "fields": {
+      "reason": "السبب",
+      "reasonPlaceholder": "اكتب واضغط Enter لإضافة سبب...",
+      "description": "الوصف",
+      "barcode": "رمز المنتج",
+      "barcodePlaceholder": "امسح الباركود...",
+      "product": "المنتج",
+      "productPlaceholder": "بحث عن منتج...",
+      "amount": "المبلغ",
+      "quantity": "الكمية",
+      "otherAmount": "مبلغ آخر",
+      "total": "الإجمالي"
+    },
+    "errors": {
+      "reasonRequired": "يرجى إدخال السبب",
+      "productMissing": "المنتج المحدد لم يعد موجوداً",
+      "amountRequired": "يرجى إدخال المبلغ أو المبلغ الآخر",
+      "invalidAmount": "يرجى إدخال مبلغ صحيح",
+      "generic": "حدث خطأ. يرجى المحاولة مرة أخرى"
+    }
+  },
   "depenses": {
     "title": "المصروفات",
     "total": "إجمالي المصروفات",
@@ -446,11 +536,13 @@
       "client_has_buyed": "دفعة من عميل",
       "client_buy": "دفع لعميل",
       "bill_payment": "دفع فاتورة",
+      "other_expense": "مصروف آخر",
       "pos_sale": "بيع POS"
     },
     "reasons": {
       "clientBuy": "دفع للعميل {{clientName}}",
       "bill": "فاتورة شراء رقم {{billSeq}}",
+      "otherExpense": "مصروف آخر: {{reason}}",
       "billPayment": "دفعة فاتورة رقم {{billSeq}}"
     },
     "columns": {
@@ -543,6 +635,48 @@
       "saved": "تم الحفظ",
       "errors": {
         "invalid": "يرجى إدخال رقم صحيح أكبر من أو يساوي صفر",
+        "generic": "حدث خطأ. يرجى المحاولة مرة أخرى"
+      }
+    },
+    "tabs": {
+      "general": "عام",
+      "categories": "الفئات",
+      "descriptions": "الأوصاف",
+      "reasons": "الأسباب"
+    },
+    "descriptions": {
+      "title": "إدارة الأوصاف",
+      "add": "إضافة وصف",
+      "name": "الوصف",
+      "namePlaceholder": "مثال: جديد",
+      "addTitle": "إضافة وصف جديد",
+      "editTitle": "تعديل الوصف",
+      "empty": "لا توجد أوصاف بعد",
+      "deleteTitle": "حذف الوصف",
+      "created": "تمت إضافة الوصف",
+      "updated": "تم تحديث الوصف",
+      "deleted": "تم حذف الوصف",
+      "deleteWarning": "سيتم حذف الوصف \"{{name}}\". لن تتأثر المنتجات المرتبطة به. هل تريد المتابعة؟",
+      "errors": {
+        "duplicate": "هذا الوصف موجود بالفعل",
+        "generic": "حدث خطأ. يرجى المحاولة مرة أخرى"
+      }
+    },
+    "reasons": {
+      "title": "إدارة الأسباب",
+      "add": "إضافة سبب",
+      "name": "السبب",
+      "namePlaceholder": "مثال: كراء",
+      "addTitle": "إضافة سبب جديد",
+      "editTitle": "تعديل السبب",
+      "empty": "لا توجد أسباب بعد",
+      "deleteTitle": "حذف السبب",
+      "created": "تمت إضافة السبب",
+      "updated": "تم تحديث السبب",
+      "deleted": "تم حذف السبب",
+      "deleteWarning": "سيتم حذف السبب \"{{name}}\". التقارير السابقة تحتفظ بالسبب. هل تريد المتابعة؟",
+      "errors": {
+        "duplicate": "هذا السبب موجود بالفعل",
         "generic": "حدث خطأ. يرجى المحاولة مرة أخرى"
       }
     }

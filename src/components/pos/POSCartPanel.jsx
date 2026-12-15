@@ -18,6 +18,7 @@ export default function POSCartPanel({
   onClearClient,
   onClear,
   onConfirm,
+  onPriceClick,
 }) {
   const { t } = useTranslation();
 
@@ -81,6 +82,7 @@ export default function POSCartPanel({
               onDecrement={() => onDecrement(line.productId)}
               onOpenNumpad={() => onOpenQtyNumpad(line)}
               onRemove={() => onRemoveLine(line.productId)}
+              onPriceClick={() => onPriceClick(line)} // <-- NEW
             />
           ))
         )}
